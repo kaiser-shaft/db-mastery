@@ -300,6 +300,16 @@ li strong, p strong {
 }
 
 /* ==================== ИНЛАЙН-КОД И БЛОКИ КОДА ==================== */
+/* Отключаем лигатуры шрифта (JetBrains Mono), чтобы !=, <>, >=, <=
+   всегда отображались именно теми символами, которые нужно вводить в SQL */
+code,
+pre,
+kbd,
+samp {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
 code:not(pre code) {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.85em;

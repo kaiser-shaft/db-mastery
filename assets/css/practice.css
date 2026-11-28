@@ -468,6 +468,17 @@ ul, ol { margin: 0 0 1.15rem; padding-left: 1.4rem; }
 li { margin-bottom: 0.42rem; }
 li strong, p strong { color: var(--text); }
 
+/* Отключаем лигатуры шрифта (JetBrains Mono), чтобы !=, <>, >=, <=
+   всегда отображались именно теми символами, которые нужно вводить в SQL */
+code,
+pre,
+kbd,
+samp,
+.er-svg text {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
 code:not(pre code) {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.84em;

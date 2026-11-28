@@ -512,6 +512,12 @@
 
     strong { color: var(--text-title); font-weight: 700; }
 
+    /* Отключаем лигатуры шрифта, чтобы !=, <>, >=, <= читались буквально */
+    code, pre {
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "calt" 0;
+    }
+
     /* Инлайн-код */
     code.inline {
       font-family: var(--font-mono);
