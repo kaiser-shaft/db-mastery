@@ -66,9 +66,11 @@
           <button class="copy-btn" type="button">Копировать</button>
         </div>
         <pre><code class="language-sql">-- Удаляем старые таблицы в правильном порядке (сначала зависимые)
-DROP TABLE IF EXISTS orders;
-DROP TABLE IF EXISTS products;
-DROP TABLE IF EXISTS categories;
+-- CASCADE страхует от других зависимых таблиц (например, из практикума)
+DROP TABLE IF EXISTS reviews CASCADE;
+DROP TABLE IF EXISTS orders CASCADE;
+DROP TABLE IF EXISTS products CASCADE;
+DROP TABLE IF EXISTS categories CASCADE;
 
 CREATE TABLE categories (
   id      INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

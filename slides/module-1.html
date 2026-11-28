@@ -3845,8 +3845,8 @@ VALUES ('Дина Касымова', 'dina@school.kz', NULL);
                 </div>
 
                 <div class="tab-pane active" data-pane="t1">
-<pre class="code-pre compact" data-lang="sql">-- Пересоздаём таблицу товаров для единых стартовых данных
-DROP TABLE IF EXISTS products;
+<pre class="code-pre compact" data-lang="sql">-- Пересоздаём таблицу товаров (CASCADE снимает связи orders/reviews из Урока 1.2)
+DROP TABLE IF EXISTS products CASCADE;
 
 CREATE TABLE products (
   id           INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -3941,7 +3941,7 @@ FROM products;</pre>
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Подсказка преподавателю:</strong> если в <code>learning_db</code> с Урока 1.2 остались таблицы <code>orders</code> или <code>reviews</code>, которые ссылаются на <code>products</code>, выполните <code>DROP TABLE IF EXISTS products CASCADE;</code> (в сводном SQL урока это уже учтено).</p>
+              <p><strong>Подсказка преподавателю:</strong> <code>CASCADE</code> нужен, потому что в <code>learning_db</code> с Урока 1.2 остались таблицы <code>orders</code> и <code>reviews</code> с внешними ключами на <code>products</code> — без <code>CASCADE</code> PostgreSQL вернёт ошибку <code>2BP01</code>.</p>
               <p><strong>Аналогия:</strong> <code>SELECT</code> — заказ официанту (какие колонки нести), <code>FROM</code> — откуда, <code>AS</code> — временные красивые имена колонок, а <code>DISTINCT</code> — чистый список разделов для бокового меню сайта.</p>
             </template>
           </section>
@@ -5098,9 +5098,10 @@ ORDER BY final_price ASC, id ASC;
                 </div>
 
                 <div class="tab-pane active" data-pane="s1">
-<pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS orders;
-DROP TABLE IF EXISTS products;
-DROP TABLE IF EXISTS categories;
+<pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS reviews CASCADE;
+DROP TABLE IF EXISTS orders CASCADE;
+DROP TABLE IF EXISTS products CASCADE;
+DROP TABLE IF EXISTS categories CASCADE;
 
 CREATE TABLE categories (
   id      INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -5153,7 +5154,7 @@ INSERT INTO products (title, category_id, price, stock, is_active) VALUES
             </div>
             <template class="slide-notes">
               <p><strong>Зачем разделили таблицы:</strong> если у категории «Аксессуары» сменится менеджер Тимур, достаточно обновить <strong>одну</strong> строку в <code>categories</code>, а не тысячи товаров.</p>
-              <p>Обратите внимание на порядок <code>DROP TABLE</code>: сначала зависимые (<code>orders</code>, <code>products</code>), потом родительская (<code>categories</code>). Если с Урока 1.2 осталась таблица <code>reviews</code>, в сводном SQL урока есть <code>DROP TABLE IF EXISTS reviews;</code>.</p>
+              <p>Обратите внимание на порядок <code>DROP TABLE</code>: сначала зависимые (<code>reviews</code>, <code>orders</code>, <code>products</code>), потом родительская (<code>categories</code>). <code>CASCADE</code> дополнительно страхует от ошибки <code>2BP01</code>, если в базе остались другие зависимые таблицы (например, <code>product_reviews</code> из практикума).</p>
             </template>
           </section>
 
@@ -6115,10 +6116,10 @@ ORDER BY total_sum DESC, o.id ASC;</pre>
 -- =====================================================================
 
 -- === Раздел 01. Подготовка связанных таблиц categories и products ===
-DROP TABLE IF EXISTS reviews;
-DROP TABLE IF EXISTS orders;
-DROP TABLE IF EXISTS products;
-DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS reviews CASCADE;
+DROP TABLE IF EXISTS orders CASCADE;
+DROP TABLE IF EXISTS products CASCADE;
+DROP TABLE IF EXISTS categories CASCADE;
 
 CREATE TABLE categories (
   id      INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

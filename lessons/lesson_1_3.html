@@ -66,7 +66,8 @@
           <button class="copy-btn" type="button">Копировать</button>
         </div>
         <pre><code class="language-sql">-- Пересоздаём таблицу товаров, чтобы у всех были одинаковые стартовые данные
-DROP TABLE IF EXISTS products;
+-- CASCADE снимает внешние ключи от orders/reviews, оставшихся с Урока 1.2
+DROP TABLE IF EXISTS products CASCADE;
 
 CREATE TABLE products (
   id           INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
