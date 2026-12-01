@@ -5803,18 +5803,19 @@ SELECT
                 </div>
 
                 <div class="tab-pane" data-pane="l2">
-<pre class="code-pre compact" data-lang="sql">WITH lsn_before AS (SELECT pg_current_wal_lsn() AS pos),
-inserted AS (
-    INSERT INTO wal_orders (order_code, amount)
-    SELECT 'ORD-' || g, round((500 + (g * 13 % 9000))::numeric, 2)
-    FROM generate_series(1, 10000) AS g
-    RETURNING id
-)
-SELECT count(*) AS rows_inserted,
-       (SELECT pos FROM lsn_before) AS lsn_start,
+<pre class="code-pre compact" data-lang="sql">CREATE TEMP TABLE IF NOT EXISTS _wal_mark (lsn pg_lsn);
+DELETE FROM _wal_mark;
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+
+INSERT INTO wal_orders (order_code, amount)
+SELECT 'ORD-' || g, round((500 + (g * 13 % 9000))::numeric, 2)
+FROM generate_series(1, 10000) AS g;
+
+SELECT (SELECT count(*) FROM wal_orders) AS rows_inserted,
+       lsn AS lsn_start,
        pg_current_wal_lsn() AS lsn_end,
-       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM lsn_before))) AS wal_generated
-FROM inserted;</pre>
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_generated
+FROM _wal_mark;</pre>
                 </div>
               </div>
 
@@ -5879,15 +5880,15 @@ FROM pg_stat_wal;</pre>
                 </div>
 
                 <div class="tab-pane" data-pane="st2">
-<pre class="code-pre compact" data-lang="sql">WITH lsn_before AS (SELECT pg_current_wal_lsn() AS pos),
-updated AS (
-    UPDATE wal_orders SET amount = amount + 100 WHERE id &lt;= 5000
-    RETURNING id
-)
-SELECT
-    count(*) AS rows_updated,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM lsn_before))) AS wal_for_update
-FROM updated;</pre>
+<pre class="code-pre compact" data-lang="sql">CREATE TEMP TABLE IF NOT EXISTS _wal_mark (lsn pg_lsn);
+DELETE FROM _wal_mark;
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+
+UPDATE wal_orders SET amount = amount + 100 WHERE id &lt;= 5000;
+
+SELECT (SELECT count(*) FROM wal_orders WHERE id &lt;= 5000) AS rows_updated,
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_for_update
+FROM _wal_mark;</pre>
                 </div>
               </div>
 
@@ -6243,35 +6244,31 @@ LOG:  database system is ready to accept connections</pre>
                       <button class="copy-code-btn" type="button">Копировать</button>
                     </div>
                     <div class="tab-pane active" data-pane="u1">
-<pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS wal_regular_log, wal_fast_cache;
+<pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS wal_regular_log, wal_fast_cache, _wal_mark;
 CREATE TABLE wal_regular_log (id INT, payload TEXT);
 CREATE UNLOGGED TABLE wal_fast_cache (id INT, payload TEXT);
+CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
 
-WITH p AS (SELECT pg_current_wal_lsn() AS start_lsn),
-ins AS (
-    INSERT INTO wal_regular_log
-    SELECT g, repeat('x', 80)
-    FROM generate_series(1, 50000) AS g
-)
-SELECT
-    'Обычная таблица' AS table_type,
-    pg_size_pretty(pg_wal_lsn_diff(
-        pg_current_wal_lsn(), (SELECT start_lsn FROM p)
-    )) AS wal_used;</pre>
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+INSERT INTO wal_regular_log
+SELECT g, repeat('x', 80) FROM generate_series(1, 50000) AS g;
+
+SELECT 'Обычная таблица' AS table_type,
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_used
+FROM _wal_mark;</pre>
                     </div>
                     <div class="tab-pane" data-pane="u2">
 <pre class="code-pre compact" data-lang="sql">-- Вставляем те же 50 000 строк в UNLOGGED-таблицу
-WITH p AS (SELECT pg_current_wal_lsn() AS start_lsn),
-ins AS (
-    INSERT INTO wal_fast_cache
-    SELECT g, repeat('x', 80)
-    FROM generate_series(1, 50000) AS g
-)
-SELECT
-    'UNLOGGED-таблица' AS table_type,
-    pg_size_pretty(pg_wal_lsn_diff(
-        pg_current_wal_lsn(), (SELECT start_lsn FROM p)
-    )) AS wal_used;</pre>
+CREATE TEMP TABLE IF NOT EXISTS _wal_mark (lsn pg_lsn);
+DELETE FROM _wal_mark;
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+
+INSERT INTO wal_fast_cache
+SELECT g, repeat('x', 80) FROM generate_series(1, 50000) AS g;
+
+SELECT 'UNLOGGED-таблица' AS table_type,
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_used
+FROM _wal_mark;</pre>
                     </div>
                   </div>
 
@@ -6500,7 +6497,7 @@ COMMIT;</pre>
             <div class="slide-body">
               <div class="task-box">
                 Создай таблицу <code class="inline">task1_wal_events(id SERIAL PRIMARY KEY, message TEXT NOT NULL)</code>.<br />
-                Вставь в неё <strong>5 000 строк</strong> и одним запросом выведи: LSN до вставки, LSN после вставки, имя активного WAL-файла (<code class="inline">pg_walfile_name</code>) и размер сгенерированного WAL в <code class="inline">pg_size_pretty</code>.
+                Зафиксируй LSN до вставки во временной таблице <code class="inline">_wal_mark</code>, вставь <strong>5 000 строк</strong> и выведи: LSN до вставки, LSN после вставки, имя активного WAL-файла (<code class="inline">pg_walfile_name</code>) и размер сгенерированного WAL в <code class="inline">pg_size_pretty</code>.
               </div>
 
               <button class="solution-toggle-btn" type="button" data-solution-btn>Показать решение</button>
@@ -6514,27 +6511,25 @@ COMMIT;</pre>
                     </div>
                     <button class="copy-code-btn" type="button">Копировать</button>
                   </div>
-<pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS task1_wal_events;
+<pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS task1_wal_events, _wal_mark;
 CREATE TABLE task1_wal_events (id SERIAL PRIMARY KEY, message TEXT NOT NULL);
+CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
 
-WITH lsn_before AS (SELECT pg_current_wal_lsn() AS pos),
-ins AS (
-    INSERT INTO task1_wal_events (message)
-    SELECT 'Событие #' || g FROM generate_series(1, 5000) AS g
-    RETURNING id
-)
-SELECT
-    count(*) AS inserted_rows,
-    (SELECT pos FROM lsn_before) AS lsn_start,
-    pg_current_wal_lsn() AS lsn_end,
-    pg_walfile_name(pg_current_wal_lsn()) AS active_wal_file,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM lsn_before))) AS wal_size
-FROM ins;</pre>
+INSERT INTO task1_wal_events (message)
+SELECT 'Событие #' || g FROM generate_series(1, 5000) AS g;
+
+SELECT (SELECT count(*) FROM task1_wal_events) AS inserted_rows,
+       lsn AS lsn_start,
+       pg_current_wal_lsn() AS lsn_end,
+       pg_walfile_name(pg_current_wal_lsn()) AS active_wal_file,
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_size
+FROM _wal_mark;</pre>
                 </div>
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Практикум · Задача 1:</strong> закрепляем связку функций <code>pg_current_wal_lsn()</code>, <code>pg_walfile_name()</code> и <code>pg_wal_lsn_diff()</code> внутри одного CTE.</p>
+              <p><strong>Практикум · Задача 1:</strong> закрепляем связку функций <code>pg_current_wal_lsn()</code>, <code>pg_walfile_name()</code> и <code>pg_wal_lsn_diff()</code>. Подчеркните, что LSN фиксируется отдельным оператором до вставки, а не внутри <code>WITH</code> (CTE), иначе из-за ленивого вычисления подзапроса и буферизации WAL до <code>COMMIT</code> разница окажется <code>0 bytes</code>.</p>
             </template>
           </section>
 
@@ -6608,23 +6603,22 @@ FROM pg_control_checkpoint();</pre>
                     </div>
                     <button class="copy-code-btn" type="button">Копировать</button>
                   </div>
-<pre class="code-pre compact" style="font-size:12.2px; line-height:1.36;" data-lang="sql">DROP TABLE IF EXISTS task3_logged, task3_unlogged;
+<pre class="code-pre compact" style="font-size:12.2px; line-height:1.36;" data-lang="sql">DROP TABLE IF EXISTS task3_logged, task3_unlogged, _wal_mark;
 CREATE TABLE task3_logged (id INT, body TEXT);
 CREATE UNLOGGED TABLE task3_unlogged (id INT, body TEXT);
+CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
 
 -- Замер №1: обычная таблица
-WITH s AS (SELECT pg_current_wal_lsn() AS pos),
-ins AS (INSERT INTO task3_logged SELECT g, repeat('a', 100) FROM generate_series(1, 20000) AS g)
-SELECT 'task3_logged' AS tbl,
-       pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM s)) AS wal_bytes,
-       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM s))) AS wal_pretty;
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+INSERT INTO task3_logged SELECT g, repeat('a', 100) FROM generate_series(1, 20000) AS g;
+SELECT 'task3_logged' AS tbl, pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes,
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_pretty FROM _wal_mark;
 
 -- Замер №2: UNLOGGED-таблица (0 байт!)
-WITH s AS (SELECT pg_current_wal_lsn() AS pos),
-ins AS (INSERT INTO task3_unlogged SELECT g, repeat('a', 100) FROM generate_series(1, 20000) AS g)
-SELECT 'task3_unlogged' AS tbl,
-       pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM s)) AS wal_bytes,
-       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM s))) AS wal_pretty;</pre>
+DELETE FROM _wal_mark; INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+INSERT INTO task3_unlogged SELECT g, repeat('a', 100) FROM generate_series(1, 20000) AS g;
+SELECT 'task3_unlogged' AS tbl, pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes,
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_pretty FROM _wal_mark;</pre>
                 </div>
               </div>
             </div>
@@ -6659,23 +6653,23 @@ SELECT 'task3_unlogged' AS tbl,
                     </div>
                     <button class="copy-code-btn" type="button">Копировать</button>
                   </div>
-<pre class="code-pre compact" style="font-size:12.2px; line-height:1.36;" data-lang="sql">DROP TABLE IF EXISTS task4_fpi;
+<pre class="code-pre compact" style="font-size:12.2px; line-height:1.36;" data-lang="sql">DROP TABLE IF EXISTS task4_fpi, _wal_mark;
 CREATE TABLE task4_fpi (id INT PRIMARY KEY, val TEXT);
+CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
 INSERT INTO task4_fpi VALUES (1, 'v1');
-
 CHECKPOINT;
 
--- 1-й UPDATE сразу после CHECKPOINT (попадёт полный снимок страницы ~8 КБ!)
-WITH s AS (SELECT pg_current_wal_lsn() AS pos),
-u AS (UPDATE task4_fpi SET val = 'v2' WHERE id = 1)
+-- 1-й UPDATE сразу после CHECKPOINT (попадёт полный снимок страницы!)
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+UPDATE task4_fpi SET val = 'v2' WHERE id = 1;
 SELECT '1-й UPDATE после CHECKPOINT (с FPI)' AS step,
-       pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM s)) AS wal_bytes;
+       pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes FROM _wal_mark;
 
 -- 2-й UPDATE той же страницы (страница уже в WAL — пишется только маленькая дельта!)
-WITH s AS (SELECT pg_current_wal_lsn() AS pos),
-u AS (UPDATE task4_fpi SET val = 'v3' WHERE id = 1)
+DELETE FROM _wal_mark; INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+UPDATE task4_fpi SET val = 'v3' WHERE id = 1;
 SELECT '2-й UPDATE без CHECKPOINT (без FPI)' AS step,
-       pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM s)) AS wal_bytes;</pre>
+       pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes FROM _wal_mark;</pre>
                 </div>
               </div>
             </div>
@@ -6748,7 +6742,7 @@ SELECT '2-й UPDATE без CHECKPOINT (без FPI)' AS step,
 -- =====================================================================
 
 -- === Пример 1: LSN, активный сегмент pg_wal и объём WAL от 10 000 INSERT ===
-DROP TABLE IF EXISTS wal_orders;
+DROP TABLE IF EXISTS wal_orders, _wal_mark;
 
 CREATE TABLE wal_orders (
     id         SERIAL PRIMARY KEY,
@@ -6757,27 +6751,26 @@ CREATE TABLE wal_orders (
     status     TEXT NOT NULL DEFAULT 'paid'
 );
 
+CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
+
 SELECT
     pg_current_wal_lsn() AS current_lsn,
     pg_walfile_name(pg_current_wal_lsn()) AS wal_file;
 
-WITH lsn_before AS (
-    SELECT pg_current_wal_lsn() AS pos
-),
-inserted AS (
-    INSERT INTO wal_orders (order_code, amount)
-    SELECT 'ORD-' || g, round((500 + (g * 13 % 9000))::numeric, 2)
-    FROM generate_series(1, 10000) AS g
-    RETURNING id
-)
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+
+INSERT INTO wal_orders (order_code, amount)
+SELECT 'ORD-' || g, round((500 + (g * 13 % 9000))::numeric, 2)
+FROM generate_series(1, 10000) AS g;
+
 SELECT
-    count(*) AS rows_inserted,
-    (SELECT pos FROM lsn_before) AS lsn_start,
+    (SELECT count(*) FROM wal_orders) AS rows_inserted,
+    lsn AS lsn_start,
     pg_current_wal_lsn() AS lsn_end,
     pg_size_pretty(
-        pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM lsn_before))
+        pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)
     ) AS wal_generated
-FROM inserted;
+FROM _wal_mark;
 
 -- === Пример 2: статистика pg_stat_wal и вес UPDATE 5 000 строк ===
 SELECT
@@ -6787,21 +6780,20 @@ SELECT
     wal_buffers_full
 FROM pg_stat_wal;
 
-WITH lsn_before AS (
-    SELECT pg_current_wal_lsn() AS pos
-),
-updated AS (
-    UPDATE wal_orders
-    SET amount = amount + 100
-    WHERE id <= 5000
-    RETURNING id
-)
+CREATE TEMP TABLE IF NOT EXISTS _wal_mark (lsn pg_lsn);
+DELETE FROM _wal_mark;
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+
+UPDATE wal_orders
+SET amount = amount + 100
+WHERE id <= 5000;
+
 SELECT
-    count(*) AS rows_updated,
+    (SELECT count(*) FROM wal_orders WHERE id <= 5000) AS rows_updated,
     pg_size_pretty(
-        pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM lsn_before))
+        pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)
     ) AS wal_for_update
-FROM updated;
+FROM _wal_mark;
 
 -- === Пример 3: настройки CHECKPOINT и чтение pg_control_checkpoint() ===
 SELECT name, setting, unit
@@ -6840,28 +6832,32 @@ FROM wal_orders
 WHERE order_code LIKE 'CRASH-%';
 
 -- === Пример 5: обычная таблица vs UNLOGGED (50 000 строк) ===
-DROP TABLE IF EXISTS wal_regular_log, wal_fast_cache;
+DROP TABLE IF EXISTS wal_regular_log, wal_fast_cache, _wal_mark;
 
 CREATE TABLE wal_regular_log (id INT, payload TEXT);
 CREATE UNLOGGED TABLE wal_fast_cache (id INT, payload TEXT);
+CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
 
-WITH p AS (SELECT pg_current_wal_lsn() AS start_lsn),
-ins AS (
-    INSERT INTO wal_regular_log
-    SELECT g, repeat('x', 80) FROM generate_series(1, 50000) AS g
-)
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+
+INSERT INTO wal_regular_log
+SELECT g, repeat('x', 80) FROM generate_series(1, 50000) AS g;
+
 SELECT
     'Обычная таблица' AS table_type,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT start_lsn FROM p))) AS wal_used;
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_used
+FROM _wal_mark;
 
-WITH p AS (SELECT pg_current_wal_lsn() AS start_lsn),
-ins AS (
-    INSERT INTO wal_fast_cache
-    SELECT g, repeat('x', 80) FROM generate_series(1, 50000) AS g
-)
+DELETE FROM _wal_mark;
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+
+INSERT INTO wal_fast_cache
+SELECT g, repeat('x', 80) FROM generate_series(1, 50000) AS g;
+
 SELECT
     'UNLOGGED-таблица' AS table_type,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT start_lsn FROM p))) AS wal_used;
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_used
+FROM _wal_mark;
 
 -- === Пример 6: типичные ошибки WAL и pg_lsn ===
 -- [КРАШ-ТЕСТ: раскомментируй для проверки ошибки parameter "wal_level" cannot be changed without restarting]
@@ -6871,31 +6867,29 @@ SELECT
 -- SELECT pg_walfile_name('12345');
 
 -- === Практикум · Задача 1: След в WAL от вставки 5 000 строк ===
-DROP TABLE IF EXISTS task1_wal_events;
+DROP TABLE IF EXISTS task1_wal_events, _wal_mark;
 
 CREATE TABLE task1_wal_events (
     id      SERIAL PRIMARY KEY,
     message TEXT NOT NULL
 );
 
-WITH lsn_before AS (
-    SELECT pg_current_wal_lsn() AS pos
-),
-ins AS (
-    INSERT INTO task1_wal_events (message)
-    SELECT 'Событие #' || g
-    FROM generate_series(1, 5000) AS g
-    RETURNING id
-)
+CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+
+INSERT INTO task1_wal_events (message)
+SELECT 'Событие #' || g
+FROM generate_series(1, 5000) AS g;
+
 SELECT
-    count(*) AS inserted_rows,
-    (SELECT pos FROM lsn_before) AS lsn_start,
+    (SELECT count(*) FROM task1_wal_events) AS inserted_rows,
+    lsn AS lsn_start,
     pg_current_wal_lsn() AS lsn_end,
     pg_walfile_name(pg_current_wal_lsn()) AS active_wal_file,
     pg_size_pretty(
-        pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM lsn_before))
+        pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)
     ) AS wal_size
-FROM ins;
+FROM _wal_mark;
 
 -- === Практикум · Задача 2: Аудит настроек надёжности сервера ===
 SELECT name, setting, unit, context
@@ -6917,49 +6911,61 @@ SELECT
 FROM pg_control_checkpoint();
 
 -- === Практикум · Задача 3: Битва таблиц — Обычная vs UNLOGGED ===
-DROP TABLE IF EXISTS task3_logged, task3_unlogged;
+DROP TABLE IF EXISTS task3_logged, task3_unlogged, _wal_mark;
 
 CREATE TABLE task3_logged (id INT, body TEXT);
 CREATE UNLOGGED TABLE task3_unlogged (id INT, body TEXT);
+CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
 
-WITH s AS (SELECT pg_current_wal_lsn() AS pos),
-ins AS (
-    INSERT INTO task3_logged
-    SELECT g, repeat('a', 100) FROM generate_series(1, 20000) AS g
-)
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+
+INSERT INTO task3_logged
+SELECT g, repeat('a', 100) FROM generate_series(1, 20000) AS g;
+
 SELECT
     'task3_logged' AS tbl,
-    pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM s)) AS wal_bytes,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM s))) AS wal_pretty;
+    pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes,
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_pretty
+FROM _wal_mark;
 
-WITH s AS (SELECT pg_current_wal_lsn() AS pos),
-ins AS (
-    INSERT INTO task3_unlogged
-    SELECT g, repeat('a', 100) FROM generate_series(1, 20000) AS g
-)
+DELETE FROM _wal_mark;
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+
+INSERT INTO task3_unlogged
+SELECT g, repeat('a', 100) FROM generate_series(1, 20000) AS g;
+
 SELECT
     'task3_unlogged' AS tbl,
-    pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM s)) AS wal_bytes,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM s))) AS wal_pretty;
+    pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes,
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_pretty
+FROM _wal_mark;
 
 -- === Практикум · Задача 4: Поймай Full Page Image (FPI) после CHECKPOINT ===
-DROP TABLE IF EXISTS task4_fpi;
+DROP TABLE IF EXISTS task4_fpi, _wal_mark;
 CREATE TABLE task4_fpi (id INT PRIMARY KEY, val TEXT);
+CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
 INSERT INTO task4_fpi VALUES (1, 'v1');
 
 CHECKPOINT;
 
-WITH s AS (SELECT pg_current_wal_lsn() AS pos),
-u AS (UPDATE task4_fpi SET val = 'v2' WHERE id = 1)
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+
+UPDATE task4_fpi SET val = 'v2' WHERE id = 1;
+
 SELECT
     '1-й UPDATE после CHECKPOINT (с FPI)' AS step,
-    pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM s)) AS wal_bytes;
+    pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes
+FROM _wal_mark;
 
-WITH s AS (SELECT pg_current_wal_lsn() AS pos),
-u AS (UPDATE task4_fpi SET val = 'v3' WHERE id = 1)
+DELETE FROM _wal_mark;
+INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+
+UPDATE task4_fpi SET val = 'v3' WHERE id = 1;
+
 SELECT
     '2-й UPDATE без CHECKPOINT (без FPI)' AS step,
-    pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT pos FROM s)) AS wal_bytes;
+    pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes
+FROM _wal_mark;
 </script>
         </div>
 
