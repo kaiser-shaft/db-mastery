@@ -1770,7 +1770,7 @@ ORDER BY name;</code></pre>
 SELECT checkpoint_lsn, redo_lsn, redo_wal_file, checkpoint_time
 FROM pg_control_checkpoint();
 
--- Принудительно сбрасываем грязные страницы на диск
+-- Принудительно сбрасываем грязные страницы на диск (выполняй отдельной командой, не внутри транзакции!)
 CHECKPOINT;
 
 -- После чекпоинта: новый redo_lsn и свежее checkpoint_time
@@ -1790,9 +1790,9 @@ FROM pg_control_checkpoint();</code></pre>
           <span class="lvl-badge lvl-base">Базовое</span>
         </div>
         <p class="task-desc">
-          Создай таблицу <code>m3_wal_lab (id SERIAL PRIMARY KEY, order_code TEXT NOT NULL, amount NUMERIC(10, 2) NOT NULL)</code>. Зафиксируй текущий LSN во временной таблице <code>_wal_mark</code>, отдельным запросом вставь 10 000 строк и выведи: число вставленных строк (<code>AS rows_inserted</code>), LSN до вставки (<code>AS lsn_start</code>), LSN после (<code>AS lsn_end</code>) и объём сгенерированного WAL в читаемом виде (<code>AS wal_generated</code>).
+          Создай таблицу <code>m3_wal_lab (id SERIAL PRIMARY KEY, order_code TEXT NOT NULL, amount NUMERIC(10, 2) NOT NULL)</code>. Зафиксируй текущий LSN в служебной <code>UNLOGGED</code>-таблице <code>_wal_mark</code>, вставь 10 000 строк и выведи: число вставленных строк (<code>AS rows_inserted</code>), LSN до вставки (<code>AS lsn_start</code>), LSN после (<code>AS lsn_end</code>) и объём сгенерированного WAL в читаемом виде (<code>AS wal_generated</code>).
         </p>
-        <p class="task-hint">Подсказка: разницу двух позиций LSN в байтах считает функция <code>pg_wal_lsn_diff(lsn_end, lsn_start)</code>. Замер делай отдельными операторами (а не в одном CTE), чтобы <code>INSERT</code> успел закоммититься и сдвинуть <code>pg_current_wal_lsn()</code>.</p>
+        <p class="task-hint">Подсказка: разницу двух позиций LSN в байтах считает функция <code>pg_wal_lsn_diff(lsn_end, lsn_start)</code>. Используй <code>UNLOGGED TABLE _wal_mark</code> (не исчезает в пуле соединений) и <code>pg_current_wal_insert_lsn()</code> (сдвигается мгновенно, даже если выполнить блок одним батчем).</p>
         <details class="solution">
           <summary>Показать ответ</summary>
           <div class="code-block">
@@ -1805,8 +1805,8 @@ CREATE TABLE m3_wal_lab (
     amount     NUMERIC(10, 2) NOT NULL
 );
 
-CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+CREATE UNLOGGED TABLE _wal_mark (lsn pg_lsn);
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
 INSERT INTO m3_wal_lab (order_code, amount)
 SELECT 'WAL-' || g, (500 + (g * 13 % 9000))::NUMERIC(10, 2)
@@ -1815,13 +1815,13 @@ FROM generate_series(1, 10000) AS g;
 SELECT
     (SELECT count(*) FROM m3_wal_lab) AS rows_inserted,
     lsn AS lsn_start,
-    pg_current_wal_lsn() AS lsn_end,
+    pg_current_wal_insert_lsn() AS lsn_end,
     pg_size_pretty(
-        pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)
+        pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn)
     ) AS wal_generated
 FROM _wal_mark;</code></pre>
           </div>
-          <p class="solution-note">Вставка 10 000 строк вместе с обновлением индекса <code>PRIMARY KEY</code> генерирует примерно 1.2–1.4 МБ записей WAL.</p>
+          <p class="solution-note">Вставка 10 000 строк вместе с обновлением индекса <code>PRIMARY KEY</code> генерирует примерно 1.3–1.5 МБ записей WAL.</p>
         </details>
       </div>
 
@@ -1844,31 +1844,31 @@ FROM _wal_mark;</code></pre>
 
 CREATE TABLE m3_logged_bench (id INT, payload TEXT);
 CREATE UNLOGGED TABLE m3_unlogged_bench (id INT, payload TEXT);
-CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
+CREATE UNLOGGED TABLE _wal_mark (lsn pg_lsn);
 
--- 1. Обычная таблица (~3 МБ в WAL)
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+-- 1. Обычная таблица (~3.5 МБ в WAL)
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
 INSERT INTO m3_logged_bench
 SELECT g, repeat('x', 80) FROM generate_series(1, 25000) AS g;
 
 SELECT
     'Обычная таблица' AS table_type,
-    pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_pretty
+    pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn) AS wal_bytes,
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn)) AS wal_pretty
 FROM _wal_mark;
 
--- 2. UNLOGGED-таблица (0 байт в WAL!)
+-- 2. UNLOGGED-таблица (0–96 байт: самих данных таблицы в WAL — 0!)
 DELETE FROM _wal_mark;
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
 INSERT INTO m3_unlogged_bench
 SELECT g, repeat('x', 80) FROM generate_series(1, 25000) AS g;
 
 SELECT
     'UNLOGGED-таблица' AS table_type,
-    pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_pretty
+    pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn) AS wal_bytes,
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn)) AS wal_pretty
 FROM _wal_mark;</code></pre>
           </div>
           <p class="solution-note">Не удаляй <code>m3_unlogged_bench</code> — в задании 3.4.9 мы увидим, что с ней произойдёт после внезапного <code>SIGKILL</code>!</p>
@@ -1886,7 +1886,7 @@ FROM _wal_mark;</code></pre>
           <span class="lvl-badge lvl-mid">Эксперимент</span>
         </div>
         <p class="task-desc">
-          Создай таблицу <code>m3_fpi_lab (id INT PRIMARY KEY, val TEXT)</code> и вставь одну строку <code>(1, 'v1')</code>. Выполни <code>CHECKPOINT;</code>, затем сделай <strong>первый</strong> <code>UPDATE</code> (<code>val = 'v2'</code>) и замерь <code>wal_bytes</code> через <code>pg_wal_lsn_diff()</code>. Сразу после этого (без чекпоинта) сделай <strong>второй</strong> <code>UPDATE</code> (<code>val = 'v3'</code>) и снова замерь <code>wal_bytes</code>. Сравни два числа!
+          Создай таблицу <code>m3_fpi_lab (id INT PRIMARY KEY, val TEXT)</code> и заполни её первую 8 КБ страницу <strong>80 строками</strong> (<code>g, repeat('x', 60)</code> — на таблице из 1 строки PostgreSQL вырежет пустую «дыру» страницы из FPI и эффект будет незаметен). Выполни <code>CHECKPOINT;</code> (отдельной командой в autocommit), затем сделай <strong>первый</strong> <code>UPDATE</code> строки <code>id = 1</code> (<code>val = repeat('y', 60)</code>) и замерь <code>wal_bytes</code> через <code>pg_wal_lsn_diff()</code>. Сразу после этого (без чекпоинта) сделай <strong>второй</strong> <code>UPDATE</code> (<code>val = repeat('z', 60)</code>) и снова замерь <code>wal_bytes</code>. Сравни два числа (~8.2 КБ против ~300 байт)!
         </p>
         <details class="solution">
           <summary>Показать ответ</summary>
@@ -1894,34 +1894,37 @@ FROM _wal_mark;</code></pre>
             <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" type="button">Копировать</button></div>
             <pre><code class="language-sql">DROP TABLE IF EXISTS m3_fpi_lab, _wal_mark;
 CREATE TABLE m3_fpi_lab (id INT PRIMARY KEY, val TEXT);
-CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
-INSERT INTO m3_fpi_lab VALUES (1, 'v1');
+CREATE UNLOGGED TABLE _wal_mark (lsn pg_lsn);
 
--- Контрольная точка: следующая правка страницы заставит PG записать полный снимок!
+-- Заполняем одну 8 КБ страницу (80 строк по 60 байт), чтобы убрать пустую «дыру»
+INSERT INTO m3_fpi_lab
+SELECT g, repeat('x', 60) FROM generate_series(1, 80) AS g;
+
+-- Контрольная точка (выполняй отдельной командой, не внутри транзакции!)
 CHECKPOINT;
 
--- 1-й UPDATE сразу после CHECKPOINT (попадёт FPI)
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+-- 1-й UPDATE сразу после CHECKPOINT (попадёт полный снимок страницы ~8.2 КБ!)
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
-UPDATE m3_fpi_lab SET val = 'v2' WHERE id = 1;
+UPDATE m3_fpi_lab SET val = repeat('y', 60) WHERE id = 1;
 
 SELECT
     '1-й UPDATE после CHECKPOINT (с FPI)' AS step,
-    pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes
+    pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn) AS wal_bytes
 FROM _wal_mark;
 
--- 2-й UPDATE той же страницы (только маленькая дельта)
+-- 2-й UPDATE той же страницы (только маленькая дельта ~300 байт!)
 DELETE FROM _wal_mark;
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
-UPDATE m3_fpi_lab SET val = 'v3' WHERE id = 1;
+UPDATE m3_fpi_lab SET val = repeat('z', 60) WHERE id = 1;
 
 SELECT
     '2-й UPDATE без CHECKPOINT (без FPI)' AS step,
-    pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes
+    pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn) AS wal_bytes
 FROM _wal_mark;</code></pre>
           </div>
-          <p class="solution-note">Из-за <code>full_page_writes = on</code> первое изменение страницы после <code>CHECKPOINT</code> кладёт в WAL её полный снимок (защита от разорванной страницы при сбое питания), а повторная правка — лишь компактную дельту.</p>
+          <p class="solution-note">Из-за <code>full_page_writes = on</code> первое изменение заполненной страницы после <code>CHECKPOINT</code> кладёт в WAL её полный снимок (~8.2 КБ — защита от разорванной страницы при сбое питания), а повторная правка — лишь компактную дельту (~300 байт, меньше в ~24 раза).</p>
         </details>
       </div>
 
@@ -2055,8 +2058,8 @@ LIMIT 10;
 
 -- 2. Запоминаем LSN, создаём частичный индекс под сортировку и замеряем WAL
 DROP TABLE IF EXISTS _wal_mark;
-CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+CREATE UNLOGGED TABLE _wal_mark (lsn pg_lsn);
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
 CREATE INDEX idx_m3_boss_pending_amount
     ON m3_orders (amount DESC)
@@ -2065,7 +2068,7 @@ CREATE INDEX idx_m3_boss_pending_amount
 SELECT
     pg_size_pretty(pg_relation_size('idx_m3_boss_pending_amount')) AS index_size,
     pg_size_pretty(
-        pg_wal_lsn_diff(pg_current_wal_lsn(), (SELECT lsn FROM _wal_mark))
+        pg_wal_lsn_diff(pg_current_wal_insert_lsn(), (SELECT lsn FROM _wal_mark))
     ) AS wal_for_index;
 
 DROP TABLE _wal_mark;

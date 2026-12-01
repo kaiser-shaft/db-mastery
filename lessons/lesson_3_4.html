@@ -107,7 +107,7 @@
           <span class="code-lang">SQL · Пример 1: замеряем LSN и объём WAL при вставке 10 000 строк</span>
           <button class="copy-btn" type="button">Копировать</button>
         </div>
-        <pre><code class="language-sql">-- Безопасный перезапуск: пересоздаём учебную таблицу и временную метку LSN
+        <pre><code class="language-sql">-- Безопасный перезапуск: пересоздаём учебную таблицу и служебную метку LSN
 DROP TABLE IF EXISTS wal_orders, _wal_mark;
 
 CREATE TABLE wal_orders (
@@ -117,17 +117,18 @@ CREATE TABLE wal_orders (
     status     TEXT NOT NULL DEFAULT 'paid'
 );
 
-CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
+-- UNLOGGED-таблица сама не пишет в WAL и видна из любого соединения пула (в отличие от TEMP)
+CREATE UNLOGGED TABLE _wal_mark (lsn pg_lsn);
 
 -- Смотрим текущую позицию в журнале (LSN) и имя активного файла в pg_wal/
 SELECT
     pg_current_wal_lsn() AS current_lsn,
     pg_walfile_name(pg_current_wal_lsn()) AS wal_file;
 
--- Фиксируем LSN ДО вставки (временная таблица сама записей в WAL не создаёт)
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+-- Фиксируем позицию вставки WAL (insert_lsn сдвигается сразу, даже в одном батче)
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
--- Вставляем 10 000 строк отдельным оператором (COMMIT сбрасывает WAL)
+-- Вставляем 10 000 строк
 INSERT INTO wal_orders (order_code, amount)
 SELECT 'ORD-' || g, round((500 + (g * 13 % 9000))::numeric, 2)
 FROM generate_series(1, 10000) AS g;
@@ -136,9 +137,9 @@ FROM generate_series(1, 10000) AS g;
 SELECT
     (SELECT count(*) FROM wal_orders) AS rows_inserted,
     lsn AS lsn_start,
-    pg_current_wal_lsn() AS lsn_end,
+    pg_current_wal_insert_lsn() AS lsn_end,
     pg_size_pretty(
-        pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)
+        pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn)
     ) AS wal_generated
 FROM _wal_mark;</code></pre>
       </div>
@@ -147,17 +148,17 @@ FROM _wal_mark;</code></pre>
         <div class="output-label">Ответ PostgreSQL</div>
         <pre> current_lsn |         wal_file
 -------------+--------------------------
- 0/4B210A8   | 000000010000000000000004
+ 0/1A19048   | 000000010000000000000001
 (1 row)
 
  rows_inserted | lsn_start |  lsn_end  | wal_generated
 ---------------+-----------+-----------+---------------
-         10000 | 0/4B210A8 | 0/4C5E420 | 1269 kB
+         10000 | 0/1A19048 | 0/1B86710 | 1462 kB
 (1 row)</pre>
       </div>
 
       <p>
-        Смотри, как наглядно! Вставка 10 000 строк (вместе с записями для первичного ключа <code>PRIMARY KEY</code>) продвинула наш «километровый столбик» с <code>0/4B210A8</code> до <code>0/4C5E420</code> — это ровно <strong>1269 КБ</strong> записей в файле <code>000000010000000000000004</code>.
+        Смотри, как наглядно! Вставка 10 000 строк (вместе с записями для первичного ключа <code>PRIMARY KEY</code>) продвинула наш «километровый столбик» с <code>0/1A19048</code> до <code>0/1B86710</code> — это <strong>1462 КБ</strong> записей в файле <code>000000010000000000000001</code> (сами адреса LSN и имя файла зависят от истории твоего кластера, но объём <code>wal_generated</code> будет около 1462 КБ).
       </p>
 
       <aside class="callout">
@@ -167,7 +168,7 @@ FROM _wal_mark;</code></pre>
           <line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
         <div class="callout-body">
-          <strong>Почему мы сохраняем LSN во временную таблицу отдельным шагом, а не через <code>WITH</code> (CTE)?</strong> Внутри одного запроса PostgreSQL не гарантирует порядок вычисления CTE (скалярный подзапрос с <code>pg_current_wal_lsn()</code> выполняется лениво уже <em>после</em> вставки), а сама функция <code>pg_current_wal_lsn()</code> сдвигается только после сброса записей из <code>wal_buffers</code> при <code>COMMIT</code>. Отдельные операторы в режиме автокоммита дают точный и честный замер.
+          <strong>Почему мы используем <code>UNLOGGED TABLE _wal_mark</code> и <code>pg_current_wal_insert_lsn()</code>?</strong> Во-первых, <code>UNLOGGED</code>-таблица сама не пишет в WAL (как и <code>TEMP</code>), но при этом не исчезает между запросами в GUI-клиентах с пулом соединений (Adminer, IDE). Во-вторых, функция <code>pg_current_wal_insert_lsn()</code> сдвигается <em>мгновенно</em> при добавлении записей в <code>wal_buffers</code> — в отличие от <code>pg_current_wal_lsn()</code>, которая ждёт <code>COMMIT</code> и при запуске скрипта одним батчем показала бы <code>0 bytes</code>.
         </div>
       </aside>
       <p>
@@ -188,9 +189,9 @@ SELECT
 FROM pg_stat_wal;
 
 -- А теперь обновляем половину таблицы и замеряем объём WAL
-CREATE TEMP TABLE IF NOT EXISTS _wal_mark (lsn pg_lsn);
+CREATE UNLOGGED TABLE IF NOT EXISTS _wal_mark (lsn pg_lsn);
 DELETE FROM _wal_mark;
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
 UPDATE wal_orders
 SET amount = amount + 100
@@ -199,7 +200,7 @@ WHERE id &lt;= 5000;
 SELECT
     (SELECT count(*) FROM wal_orders WHERE id &lt;= 5000) AS rows_updated,
     pg_size_pretty(
-        pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)
+        pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn)
     ) AS wal_for_update
 FROM _wal_mark;</code></pre>
       </div>
@@ -208,17 +209,17 @@ FROM _wal_mark;</code></pre>
         <div class="output-label">Ответ PostgreSQL</div>
         <pre> wal_records | full_page_images | total_wal_written | wal_buffers_full
 -------------+------------------+-------------------+------------------
-      142810 |              612 | 48 MB             |                0
+       99986 |             1579 | 18 MB             |              402
 (1 row)
 
  rows_updated | wal_for_update
 --------------+----------------
-         5000 | 742 kB
+         5000 | 1163 kB
 (1 row)</pre>
       </div>
 
       <p>
-        Обрати внимание на колонку <code>full_page_images</code> (<code>wal_fpi</code>) в <code>pg_stat_wal</code>! Что это за «полные снимки страниц»? Когда PostgreSQL меняет какую-то 8 КБ страницу <em>в первый раз после контрольной точки</em>, он на всякий случай кладёт в WAL целиком всю эту страницу (8 КБ), а не только маленькую правку. Зачем? Чтобы защититься от <strong>разорванной страницы</strong> (<code>torn page</code>): если свет погаснет в тот момент, когда операционная система успела записать на диск только 4 КБ из 8 КБ, PostgreSQL просто возьмёт целый снимок из WAL и восстановит страницу без единой царапины!
+        Если между Примером 1 и Примером 2 успела сработать контрольная точка (<code>CHECKPOINT</code>), значение <code>wal_for_update</code> окажется ещё больше — около <strong>1523 КБ</strong>! Почему? Обрати внимание на колонку <code>full_page_images</code> (<code>wal_fpi</code>) в <code>pg_stat_wal</code>! Что это за «полные снимки страниц»? Когда PostgreSQL меняет какую-то 8 КБ страницу <em>в первый раз после контрольной точки</em>, он на всякий случай кладёт в WAL целиком всю эту страницу (8 КБ), а не только маленькую правку. Зачем? Чтобы защититься от <strong>разорванной страницы</strong> (<code>torn page</code>): если свет погаснет в тот момент, когда операционная система успела записать на диск только 4 КБ из 8 КБ, PostgreSQL просто возьмёт целый снимок из WAL и восстановит страницу без единой царапины!
       </p>
     </section>
 
@@ -269,7 +270,7 @@ WHERE name IN (
     'checkpoint_completion_target'
 );
 
--- Принудительно делаем контрольную точку (в учебной базе!)
+-- Принудительно делаем контрольную точку (выполняй отдельной командой, не внутри транзакции!)
 CHECKPOINT;
 
 -- Читаем данные последней контрольной точки из файла pg_control
@@ -292,9 +293,9 @@ FROM pg_control_checkpoint();</code></pre>
 
 CHECKPOINT
 
- checkpoint_lsn | redo_lsn  |      redo_wal_file       |     checkpoint_time
-----------------+-----------+--------------------------+-------------------------
- 0/4D12060      | 0/4D12028 | 000000010000000000000004 | 2026-11-26 09:20:11+05
+ checkpoint_lsn | redo_lsn  |      redo_wal_file       |    checkpoint_time
+----------------+-----------+--------------------------+------------------------
+ 0/1B87198      | 0/1B87160 | 000000010000000000000001 | 2026-12-01 12:35:18+00
 (1 row)</pre>
       </div>
 
@@ -328,7 +329,7 @@ CHECKPOINT
       </div>
 
       <p>
-        Повторяй шаги аккуратно в двух окнах терминала (или последовательно, как показано ниже):
+        Повторяй шаги аккуратно в двух окнах терминала — в <strong>Окне 1</strong> открой интерактивный <code>psql</code> (<code>docker compose exec -it pg_primary psql -U student -d learning_db</code>) и выполняй команды Шага 1 последовательно (не одним батчем в IDE, иначе первый заказ не успеет закоммититься до <code>BEGIN</code>):
       </p>
 
       <div class="code-block">
@@ -370,20 +371,20 @@ docker logs --tail=20 course_pg_primary</code></pre>
 
       <div class="output-block">
         <div class="output-label">Вывод терминала (логи PostgreSQL 16 после аварии)</div>
-        <pre>LOG:  starting PostgreSQL 16.4 on x86_64-pc-linux-gnu
+        <pre>LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu
 LOG:  listening on IPv4 address "0.0.0.0", port 5432
-LOG:  database system was interrupted; last known up at 2026-11-26 09:21:04 UTC
+LOG:  database system was interrupted; last known up at 2026-12-01 12:35:18 UTC
 LOG:  database system was not properly shut down; automatic recovery in progress
-LOG:  redo starts at 0/4D12028
-LOG:  invalid record length at 0/4D134B8: expected at least 24, got 0
-LOG:  redo done at 0/4D13480 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.01 s
+LOG:  redo starts at 0/1B87160
+LOG:  invalid record length at 0/1B885E8: expected at least 24, got 0
+LOG:  redo done at 0/1B885B0 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.01 s
 LOG:  checkpoint starting: end-of-recovery immediate wait
 LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled
 LOG:  database system is ready to accept connections</pre>
       </div>
 
       <p>
-        Посмотри на эти легендарные строчки в логах: <code>automatic recovery in progress</code> → <code>redo starts at 0/4D12028</code> → <code>redo done at 0/4D13480</code> за <strong>0.01 секунды</strong>! Подключаемся обратно к <code>learning_db</code> и проверяем, что выжило:
+        Посмотри на эти легендарные строчки в логах: <code>automatic recovery in progress</code> → <code>redo starts at 0/1B87160</code> → <code>redo done at 0/1B885B0</code> за <strong>0.01 секунды</strong>! Подключаемся обратно к <code>learning_db</code> и проверяем, что выжило:
       </p>
 
       <div class="code-block">
@@ -425,7 +426,7 @@ WHERE order_code LIKE 'CRASH-%';</code></pre>
           <span class="code-lang">SQL · Пример 5: сравниваем объём WAL у обычной и UNLOGGED-таблицы (50 000 строк)</span>
           <button class="copy-btn" type="button">Копировать</button>
         </div>
-        <pre><code class="language-sql">-- Безопасная подготовка двух одинаковых таблиц и временной метки LSN
+        <pre><code class="language-sql">-- Безопасная подготовка двух одинаковых таблиц и служебной метки LSN
 DROP TABLE IF EXISTS wal_regular_log, wal_fast_cache, _wal_mark;
 
 CREATE TABLE wal_regular_log (
@@ -438,29 +439,29 @@ CREATE UNLOGGED TABLE wal_fast_cache (
     payload TEXT
 );
 
-CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
+CREATE UNLOGGED TABLE _wal_mark (lsn pg_lsn);
 
 -- 1. Замеряем WAL для 50 000 строк в ОБЫЧНОЙ таблице
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
 INSERT INTO wal_regular_log
 SELECT g, repeat('x', 80) FROM generate_series(1, 50000) AS g;
 
 SELECT
     'Обычная таблица' AS table_type,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_used
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn)) AS wal_used
 FROM _wal_mark;
 
 -- 2. Замеряем WAL для 50 000 строк в UNLOGGED-таблице
 DELETE FROM _wal_mark;
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
 INSERT INTO wal_fast_cache
 SELECT g, repeat('x', 80) FROM generate_series(1, 50000) AS g;
 
 SELECT
     'UNLOGGED-таблица' AS table_type,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_used
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn)) AS wal_used
 FROM _wal_mark;</code></pre>
       </div>
 
@@ -468,17 +469,17 @@ FROM _wal_mark;</code></pre>
         <div class="output-label">Ответ PostgreSQL</div>
         <pre>   table_type    | wal_used
 -----------------+----------
- Обычная таблица | 6148 kB
+ Обычная таблица | 7052 kB
 (1 row)
 
     table_type    | wal_used
 ------------------+----------
- UNLOGGED-таблица | 0 bytes
+ UNLOGGED-таблица | 96 bytes
 (1 row)</pre>
       </div>
 
       <p>
-        Разница колоссальная: <strong>6148 КБ против 0 байт</strong>! Главное — никогда не путать, какие данные можно доверять <code>UNLOGGED</code>-таблице, а какие — нет.
+        Разница колоссальная: <strong>7052 КБ против 96 байт</strong> (а при запуске одним батчем — ровно <strong>0 байт</strong>)! Эти 96 байт в режиме autocommit — лишь служебные заголовки <code>COMMIT</code> двух транзакций; самих данных 50 000 строк в WAL записано <strong>ровно 0 байт</strong> (в 75 000 раз меньше!). Главное — никогда не путать, какие данные можно доверять <code>UNLOGGED</code>-таблице, а какие — нет.
       </p>
 
       <div class="compare-grid">
@@ -591,7 +592,7 @@ COMMIT;</code></pre>
           <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
         <div class="callout-body">
-          <strong>Совет на будущее:</strong> По умолчанию в PostgreSQL 16 стоит <code>wal_level = replica</code>. Это значит, что твой журнал предзаписи уже готов не только к восстановлению после сбоя, но и к двум суперсилам промышленных баз — <strong>потоковой репликации</strong> (отправка WAL в реальном времени на резервный сервер) и <strong>PITR</strong> (восстановлению базы на любую конкретную секунду до случайного <code>DROP TABLE</code>!).
+          <strong>Совет на будущее:</strong> По умолчанию в PostgreSQL 16 стоит <code>wal_level = replica</code> (а в нашем учебном <code>docker-compose.yaml</code> уже включён уровень <code>logical</code> для будущего Модуля 5 — не удивляйся, когда увидишь его в Задании 2). Это значит, что твой журнал предзаписи уже готов не только к восстановлению после сбоя, но и к двум суперсилам промышленных баз — <strong>потоковой репликации</strong> (отправка WAL в реальном времени на резервный сервер) и <strong>PITR</strong> (восстановлению базы на любую конкретную секунду до случайного <code>DROP TABLE</code>!).
         </div>
       </aside>
     </section>
@@ -621,7 +622,7 @@ COMMIT;</code></pre>
       <div class="task-card">
         <div class="task-title">Задание 1 (Базовый уровень). Измерь «след» в WAL от вставки 5 000 строк</div>
         <p style="margin-bottom: 0;">
-          Создай таблицу <code>task1_wal_events(id SERIAL PRIMARY KEY, message TEXT)</code> (с безопасным <code>DROP TABLE IF EXISTS</code>). Зафиксируй LSN до вставки во временной таблице <code>_wal_mark</code>, вставь 5 000 строк и выведи: число вставленных строк, LSN до вставки, LSN после вставки, имя текущего WAL-файла и размер сгенерированного WAL в человекочитаемом виде (<code>pg_size_pretty</code>).
+          Создай таблицу <code>task1_wal_events(id SERIAL PRIMARY KEY, message TEXT)</code> (с безопасным <code>DROP TABLE IF EXISTS</code>). Зафиксируй LSN до вставки в служебной <code>UNLOGGED</code>-таблице <code>_wal_mark</code>, вставь 5 000 строк и выведи: число вставленных строк, LSN до вставки, LSN после вставки, имя текущего WAL-файла и размер сгенерированного WAL в человекочитаемом виде (<code>pg_size_pretty</code>).
         </p>
         <details class="solution">
           <summary>Показать решение</summary>
@@ -637,8 +638,8 @@ CREATE TABLE task1_wal_events (
     message TEXT NOT NULL
 );
 
-CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+CREATE UNLOGGED TABLE _wal_mark (lsn pg_lsn);
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
 INSERT INTO task1_wal_events (message)
 SELECT 'Событие #' || g
@@ -647,10 +648,10 @@ FROM generate_series(1, 5000) AS g;
 SELECT
     (SELECT count(*) FROM task1_wal_events) AS inserted_rows,
     lsn AS lsn_start,
-    pg_current_wal_lsn() AS lsn_end,
-    pg_walfile_name(pg_current_wal_lsn()) AS active_wal_file,
+    pg_current_wal_insert_lsn() AS lsn_end,
+    pg_walfile_name(pg_current_wal_insert_lsn()) AS active_wal_file,
     pg_size_pretty(
-        pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)
+        pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn)
     ) AS wal_size
 FROM _wal_mark;</code></pre>
           </div>
@@ -708,31 +709,31 @@ FROM pg_control_checkpoint();</code></pre>
 
 CREATE TABLE task3_logged (id INT, body TEXT);
 CREATE UNLOGGED TABLE task3_unlogged (id INT, body TEXT);
-CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
+CREATE UNLOGGED TABLE _wal_mark (lsn pg_lsn);
 
--- Замер №1: обычная таблица
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+-- Замер №1: обычная таблица (~3134 kB)
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
 INSERT INTO task3_logged
 SELECT g, repeat('a', 100) FROM generate_series(1, 20000) AS g;
 
 SELECT
     'task3_logged' AS tbl,
-    pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_pretty
+    pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn) AS wal_bytes,
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn)) AS wal_pretty
 FROM _wal_mark;
 
--- Замер №2: UNLOGGED-таблица
+-- Замер №2: UNLOGGED-таблица (0–96 байт: самих данных таблицы в WAL — 0!)
 DELETE FROM _wal_mark;
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
 INSERT INTO task3_unlogged
 SELECT g, repeat('a', 100) FROM generate_series(1, 20000) AS g;
 
 SELECT
     'task3_unlogged' AS tbl,
-    pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes,
-    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), lsn)) AS wal_pretty
+    pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn) AS wal_bytes,
+    pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn)) AS wal_pretty
 FROM _wal_mark;</code></pre>
           </div>
         </details>
@@ -741,7 +742,7 @@ FROM _wal_mark;</code></pre>
       <div class="task-card">
         <div class="task-title">Задание 4 (Боевой сценарий). Поймай Full Page Image (FPI) после CHECKPOINT</div>
         <p style="margin-bottom: 0;">
-          Докажи на практике работу защиты от «разорванных страниц» (<code>full_page_writes</code>): создай таблицу <code>task4_fpi(id INT, val TEXT)</code> и вставь 1 строку <code>(1, 'v1')</code>. Сделай <code>CHECKPOINT;</code>, затем выполни <strong>первый</strong> <code>UPDATE</code> этой строки и замерь объём WAL (он будет около 8 КБ из-за снимка всей страницы!). Сразу после этого (без нового чекпоинта) выполни <strong>второй</strong> <code>UPDATE</code> той же строки и снова замерь WAL — он окажется в десятки раз меньше (всего пара сотен байт!).
+          Докажи на практике работу защиты от «разорванных страниц» (<code>full_page_writes</code>): создай таблицу <code>task4_fpi(id INT PRIMARY KEY, val TEXT)</code> и заполни её первую 8 КБ страницу <strong>80 строками</strong> (<code>repeat('x', 60)</code> — если вставить всего 1 строку, PostgreSQL вырежет пустую «дыру» страницы из снимка и FPI окажется крошечным!). Сделай <code>CHECKPOINT;</code> (в режиме autocommit), затем выполни <strong>первый</strong> <code>UPDATE</code> строки <code>id = 1</code> и замерь объём WAL (он будет около <strong>8 КБ</strong> из-за полного снимка страницы!). Сразу после этого (без нового чекпоинта) выполни <strong>второй</strong> <code>UPDATE</code> той же строки и снова замерь WAL — он окажется в ~24 раза меньше (~300 байт!).
         </p>
         <details class="solution">
           <summary>Показать решение</summary>
@@ -752,31 +753,34 @@ FROM _wal_mark;</code></pre>
             </div>
             <pre><code class="language-sql">DROP TABLE IF EXISTS task4_fpi, _wal_mark;
 CREATE TABLE task4_fpi (id INT PRIMARY KEY, val TEXT);
-CREATE TEMP TABLE _wal_mark (lsn pg_lsn);
-INSERT INTO task4_fpi VALUES (1, 'v1');
+CREATE UNLOGGED TABLE _wal_mark (lsn pg_lsn);
 
--- Делаем контрольную точку, чтобы следующая правка страницы вызвала Full Page Image
+-- Заполняем одну 8 КБ страницу (80 строк по 60 байт), чтобы в ней не было пустой «дыры»
+INSERT INTO task4_fpi
+SELECT g, repeat('x', 60) FROM generate_series(1, 80) AS g;
+
+-- Делаем контрольную точку (отдельной командой, не внутри транзакции!)
 CHECKPOINT;
 
--- 1-й UPDATE сразу после CHECKPOINT (попадёт полный снимок страницы!)
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+-- 1-й UPDATE сразу после CHECKPOINT (в WAL попадёт полный снимок страницы ~8.2 КБ!)
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
-UPDATE task4_fpi SET val = 'v2' WHERE id = 1;
+UPDATE task4_fpi SET val = repeat('y', 60) WHERE id = 1;
 
 SELECT
     '1-й UPDATE после CHECKPOINT (с FPI)' AS step,
-    pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes
+    pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn) AS wal_bytes
 FROM _wal_mark;
 
--- 2-й UPDATE той же страницы (страница уже в WAL, пишется только маленькая дельта!)
+-- 2-й UPDATE той же страницы (страница уже в WAL — пишется только дельта ~300 байт!)
 DELETE FROM _wal_mark;
-INSERT INTO _wal_mark VALUES (pg_current_wal_lsn());
+INSERT INTO _wal_mark VALUES (pg_current_wal_insert_lsn());
 
-UPDATE task4_fpi SET val = 'v3' WHERE id = 1;
+UPDATE task4_fpi SET val = repeat('z', 60) WHERE id = 1;
 
 SELECT
     '2-й UPDATE без CHECKPOINT (без FPI)' AS step,
-    pg_wal_lsn_diff(pg_current_wal_lsn(), lsn) AS wal_bytes
+    pg_wal_lsn_diff(pg_current_wal_insert_lsn(), lsn) AS wal_bytes
 FROM _wal_mark;</code></pre>
           </div>
         </details>

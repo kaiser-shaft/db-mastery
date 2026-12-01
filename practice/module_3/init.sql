@@ -25,6 +25,7 @@
 -- ============================================================================
 
 -- 1. Удаляем старые и вспомогательные таблицы заданий в правильном порядке
+DROP TABLE IF EXISTS _wal_mark CASCADE;
 DROP TABLE IF EXISTS m3_fpi_lab CASCADE;
 DROP TABLE IF EXISTS m3_unlogged_bench CASCADE;
 DROP TABLE IF EXISTS m3_logged_bench CASCADE;
