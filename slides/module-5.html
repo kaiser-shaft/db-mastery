@@ -4206,17 +4206,18 @@ DROP TABLE IF EXISTS catalog_items;
 
 CREATE TABLE catalog_items (
     id INT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL,
-    price NUMERIC(10, 2) NOT NULL CHECK (price &gt; 0), is_active BOOLEAN NOT NULL DEFAULT true
+    price NUMERIC(10, 2) NOT NULL CHECK (price &gt; 0), is_active BOOLEAN NOT NULL DEFAULT true,
+    secret_cost NUMERIC(10, 2) NOT NULL DEFAULT 0
 );
 CREATE UNIQUE INDEX idx_catalog_items_replica ON catalog_items (id, is_active);
 ALTER TABLE catalog_items REPLICA IDENTITY USING INDEX idx_catalog_items_replica;
-INSERT INTO catalog_items (id, title, category, price, is_active) VALUES
-    (1, 'Худи SQL Master', 'Одежда', 14500.00, true),
-    (2, 'Термокружка DBA', 'Посуда',  6900.00, true),
-    (3, 'Архивный стикерпак', 'Мерч',  900.00, false);
+INSERT INTO catalog_items (id, title, category, price, is_active, secret_cost) VALUES
+    (1, 'Худи SQL Master', 'Одежда', 14500.00, true, 7200.00),
+    (2, 'Термокружка DBA', 'Посуда',  6900.00, true, 2800.00),
+    (3, 'Архивный стикерпак', 'Мерч',  900.00, false, 250.00);
 
 CREATE PUBLICATION catalog_pub
-    FOR TABLE catalog_items (id, title, category, price) WHERE (is_active = true);</pre>
+    FOR TABLE catalog_items (id, title, category, price, is_active) WHERE (is_active = true);</pre>
                 </div>
 
                 <div class="tab-pane" data-pane="p2">
@@ -4226,7 +4227,7 @@ DROP TABLE IF EXISTS catalog_items, local_marketing_notes;
 
 CREATE TABLE catalog_items (
     id INT PRIMARY KEY, title TEXT NOT NULL,
-    category TEXT NOT NULL, price NUMERIC(10, 2) NOT NULL
+    category TEXT NOT NULL, price NUMERIC(10, 2) NOT NULL, is_active BOOLEAN NOT NULL
 );
 CREATE INDEX idx_catalog_category_price ON catalog_items (category, price);
 
@@ -4252,10 +4253,10 @@ FROM pg_stat_subscription WHERE subname = 'catalog_sub';</pre>
               <div class="fragment tab-sync-output" data-tab-group="l5-3-pubsub">
                 <div class="tab-pane active" data-pane="p1">
                   <div class="console-card">
-                    <div class="console-head">pg_publication_tables · Отдаём 4 колонки и только активные строки (PG 15+)</div>
-<pre class="console-pre" style="font-size:12px; line-height:1.36;">   pubname   |   tablename   |         attnames          |      rowfilter
--------------+---------------+---------------------------+---------------------
- catalog_pub | catalog_items | {id,title,category,price} | (is_active = true)</pre>
+                    <div class="console-head">pg_publication_tables · Скрываем secret_cost и отдаём только активные строки (PG 15+)</div>
+<pre class="console-pre" style="font-size:12px; line-height:1.36;">   pubname   |   tablename   |               attnames                |      rowfilter
+-------------+---------------+---------------------------------------+---------------------
+ catalog_pub | catalog_items | {id,title,category,price,is_active}   | (is_active = true)</pre>
                   </div>
                 </div>
 
@@ -4279,7 +4280,7 @@ CREATE SUBSCRIPTION</pre>
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Пошаговый разбор 3 вкладок:</strong> на вкладке 1 обратите внимание на фильтрацию и колонок, и строк — <code>catalog_items (id, title, category, price) WHERE (is_active = true)</code> (работает начиная с PostgreSQL 15). Коротко поясните, что индекс <code>idx_catalog_items_replica</code> и <code>REPLICA IDENTITY USING INDEX</code> нужны, чтобы PostgreSQL разрешал <code>UPDATE</code>/<code>DELETE</code> при фильтрации по <code>is_active</code> — подробно это разберём через слайд.</p>
+              <p><strong>Пошаговый разбор 3 вкладок:</strong> на вкладке 1 обратите внимание на фильтрацию и колонок, и строк — <code>catalog_items (id, title, category, price, is_active) WHERE (is_active = true)</code> (работает начиная с PostgreSQL 15). Коротко поясните, что индекс <code>idx_catalog_items_replica</code> и <code>REPLICA IDENTITY USING INDEX</code> нужны для фильтра по <code>is_active</code>, а сама колонка из <code>REPLICA IDENTITY</code> обязана входить в список колонок публикации — зато <code>secret_cost</code> успешно скрывается от подписчика.</p>
               <p>На вкладке 2 подчеркните два момента: 1) таблицу на Subscriber нужно создать заранее; 2) <code>CREATE SUBSCRIPTION</code> сам подключается по внутренней сети Docker (<code>host=pg_primary</code>) и автоматически создаёт логический слот <code>catalog_sub</code> на Publisher.</p>
             </template>
           </section>
@@ -5184,18 +5185,19 @@ CREATE TABLE catalog_items (
     title       TEXT NOT NULL,
     category    TEXT NOT NULL,
     price       NUMERIC(10, 2) NOT NULL CHECK (price > 0),
-    is_active   BOOLEAN NOT NULL DEFAULT true
+    is_active   BOOLEAN NOT NULL DEFAULT true,
+    secret_cost NUMERIC(10, 2) NOT NULL DEFAULT 0
 );
 CREATE UNIQUE INDEX idx_catalog_items_replica ON catalog_items (id, is_active);
 ALTER TABLE catalog_items REPLICA IDENTITY USING INDEX idx_catalog_items_replica;
 
-INSERT INTO catalog_items (id, title, category, price, is_active) VALUES
-    (1, 'Худи SQL Master',    'Одежда', 14500.00, true),
-    (2, 'Термокружка DBA',    'Посуда',  6900.00, true),
-    (3, 'Архивный стикерпак', 'Мерч',     900.00, false);
+INSERT INTO catalog_items (id, title, category, price, is_active, secret_cost) VALUES
+    (1, 'Худи SQL Master',    'Одежда', 14500.00, true,  7200.00),
+    (2, 'Термокружка DBA',    'Посуда',  6900.00, true,  2800.00),
+    (3, 'Архивный стикерпак', 'Мерч',     900.00, false,  250.00);
 
 CREATE PUBLICATION catalog_pub
-    FOR TABLE catalog_items (id, title, category, price)
+    FOR TABLE catalog_items (id, title, category, price, is_active)
     WHERE (is_active = true);
 
 SELECT pubname, schemaname, tablename, attnames, rowfilter
@@ -5209,7 +5211,8 @@ WHERE pubname = 'catalog_pub';
 --     id        INT PRIMARY KEY,
 --     title     TEXT NOT NULL,
 --     category  TEXT NOT NULL,
---     price     NUMERIC(10, 2) NOT NULL
+--     price     NUMERIC(10, 2) NOT NULL,
+--     is_active BOOLEAN NOT NULL
 -- );
 -- CREATE INDEX idx_catalog_category_price ON catalog_items (category, price);
 -- CREATE SUBSCRIPTION catalog_sub

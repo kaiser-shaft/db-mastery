@@ -1063,8 +1063,8 @@ docker compose --profile mod5 start pg_standby</code></pre>
         </div>
         <p class="task-desc">
           Маркетингу нужна отдельная Read/Write база с витриной <code>catalog_sync</code>, но <strong>без секретной себестоимости</strong> (<code>secret_cost</code>) и <strong>только для публичных товаров</strong> (<code>is_public = true</code>):
-          1) на Publisher (:5432) создай публикацию <code>catalog_pub</code> по 5 колонкам <code>(id, sku, title, category, price) WHERE (is_public = true)</code>;
-          2) на Subscriber (:5434) создай таблицу <code>catalog_sync</code> из этих 5 колонок, свой аналитический индекс <code>(category, price)</code> и подписку <code>catalog_sub</code> (приедут ровно 4 товара);
+          1) на Publisher (:5432) создай публикацию <code>catalog_pub</code> по 6 колонкам <code>(id, sku, title, category, price, is_public) WHERE (is_public = true)</code> (скрывая <code>secret_cost</code>);
+          2) на Subscriber (:5434) создай таблицу <code>catalog_sync</code> из этих 6 колонок, свой аналитический индекс <code>(category, price)</code> и подписку <code>catalog_sub</code> (приедут ровно 4 товара);
           3) на Publisher обнови цену <code>MUG-02</code> до <code>7200.00</code>, опубликуй <code>STK-05</code> (<code>is_public = true</code>) и сними с публикации <code>HUD-01</code> (<code>is_public = false</code>) — проверь, как Row Filter превратил <code>UPDATE</code> в <code>INSERT</code> и <code>DELETE</code>;
           4) проверь логический слот на Publisher и воркер в <code>pg_stat_subscription</code> на Subscriber.
         </p>
@@ -1083,7 +1083,7 @@ docker compose --profile mod5 start pg_standby</code></pre>
               <pre><code class="language-sql">DROP PUBLICATION IF EXISTS catalog_pub;
 
 CREATE PUBLICATION catalog_pub
-    FOR TABLE catalog_sync (id, sku, title, category, price)
+    FOR TABLE catalog_sync (id, sku, title, category, price, is_public)
     WHERE (is_public = true);
 
 SELECT pubname, tablename, attnames, rowfilter
@@ -1097,7 +1097,8 @@ DROP TABLE IF EXISTS catalog_sync;
 
 CREATE TABLE catalog_sync (
     id INT PRIMARY KEY, sku TEXT NOT NULL UNIQUE,
-    title TEXT NOT NULL, category TEXT NOT NULL, price NUMERIC(10, 2) NOT NULL
+    title TEXT NOT NULL, category TEXT NOT NULL, price NUMERIC(10, 2) NOT NULL,
+    is_public BOOLEAN NOT NULL
 );
 CREATE INDEX idx_catalog_sync_cat_price ON catalog_sync (category, price);
 

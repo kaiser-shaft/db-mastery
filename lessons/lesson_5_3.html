@@ -159,13 +159,14 @@ SHOW wal_level;
 DROP PUBLICATION IF EXISTS catalog_pub;
 DROP TABLE IF EXISTS catalog_items;
 
--- 3. Создаём таблицу товаров с PRIMARY KEY
+-- 3. Создаём таблицу товаров с PRIMARY KEY и секретной себестоимостью
 CREATE TABLE catalog_items (
     id          INT PRIMARY KEY,
     title       TEXT NOT NULL,
     category    TEXT NOT NULL,
     price       NUMERIC(10, 2) NOT NULL CHECK (price &gt; 0),
-    is_active   BOOLEAN NOT NULL DEFAULT true
+    is_active   BOOLEAN NOT NULL DEFAULT true,
+    secret_cost NUMERIC(10, 2) NOT NULL DEFAULT 0
 );
 
 -- Чтобы публикация с фильтром WHERE (is_active = true) разрешала UPDATE/DELETE,
@@ -174,15 +175,15 @@ CREATE UNIQUE INDEX idx_catalog_items_replica ON catalog_items (id, is_active);
 ALTER TABLE catalog_items REPLICA IDENTITY USING INDEX idx_catalog_items_replica;
 
 -- 4. Наполняем начальными данными
-INSERT INTO catalog_items (id, title, category, price, is_active) VALUES
-    (1, 'Худи SQL Master',    'Одежда', 14500.00, true),
-    (2, 'Термокружка DBA',    'Посуда',  6900.00, true),
-    (3, 'Архивный стикерпак', 'Мерч',     900.00, false)
+INSERT INTO catalog_items (id, title, category, price, is_active, secret_cost) VALUES
+    (1, 'Худи SQL Master',    'Одежда', 14500.00, true,  7200.00),
+    (2, 'Термокружка DBA',    'Посуда',  6900.00, true,  2800.00),
+    (3, 'Архивный стикерпак', 'Мерч',     900.00, false,  250.00)
 ON CONFLICT (id) DO NOTHING;</code></pre>
       </div>
 
       <p>
-        Теперь создадим <strong>публикацию с фильтром строк</strong> (фишка PostgreSQL 15+): пусть подписчик получает только <strong>активные товары</strong> (<code>WHERE (is_active = true)</code>) и без служебной колонки <code>is_active</code>! Обрати внимание: так как публикация фильтрует строки по <code>is_active</code>, PostgreSQL требует, чтобы эта колонка входила в <code>REPLICA IDENTITY</code> — зачем нужен этот механизм и почему без него не работают <code>UPDATE</code>/<code>DELETE</code>, разберём в следующем разделе.
+        Теперь создадим <strong>публикацию с фильтром колонок и строк</strong> (фишка PostgreSQL 15+): пусть подписчик получает только <strong>активные товары</strong> (<code>WHERE (is_active = true)</code>) и без секретной колонки <code>secret_cost</code>! Обрати внимание: так как публикация фильтрует строки по <code>is_active</code>, PostgreSQL требует, чтобы эта колонка входила в <code>REPLICA IDENTITY</code> и в список публикуемых колонок — зачем нужен этот механизм и почему без него не работают <code>UPDATE</code>/<code>DELETE</code>, разберём в следующем разделе.
       </p>
 
       <div class="code-block">
@@ -190,9 +191,9 @@ ON CONFLICT (id) DO NOTHING;</code></pre>
           <span class="code-lang">SQL · Создание публикации с фильтром на Publisher (5432)</span>
           <button class="copy-btn" type="button">Копировать</button>
         </div>
-        <pre><code class="language-sql">-- Создаём публикацию: отдаём только 4 колонки и только активные строки!
+        <pre><code class="language-sql">-- Создаём публикацию: скрываем secret_cost и отдаём только активные строки!
 CREATE PUBLICATION catalog_pub
-    FOR TABLE catalog_items (id, title, category, price)
+    FOR TABLE catalog_items (id, title, category, price, is_active)
     WHERE (is_active = true);
 
 -- Проверяем список публикаций и фильтры
@@ -203,9 +204,9 @@ WHERE pubname = 'catalog_pub';</code></pre>
 
       <div class="output-block">
         <div class="output-label">Ответ PostgreSQL (Publisher · 5432)</div>
-        <pre>   pubname   | schemaname |   tablename   |         attnames          |      rowfilter
--------------+------------+---------------+---------------------------+---------------------
- catalog_pub | public     | catalog_items | {id,title,category,price} | (is_active = true)
+        <pre>   pubname   | schemaname |   tablename   |               attnames                |      rowfilter
+-------------+------------+---------------+---------------------------------------+---------------------
+ catalog_pub | public     | catalog_items | {id,title,category,price,is_active}   | (is_active = true)
 (1 row)</pre>
       </div>
 
@@ -228,7 +229,8 @@ CREATE TABLE catalog_items (
     id        INT PRIMARY KEY,
     title     TEXT NOT NULL,
     category  TEXT NOT NULL,
-    price     NUMERIC(10, 2) NOT NULL
+    price     NUMERIC(10, 2) NOT NULL,
+    is_active BOOLEAN NOT NULL
 );
 
 -- 3. Добавляем СВОЙ аналитический индекс, которого нет на Publisher!
