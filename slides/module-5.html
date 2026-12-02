@@ -4208,6 +4208,8 @@ CREATE TABLE catalog_items (
     id INT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL,
     price NUMERIC(10, 2) NOT NULL CHECK (price &gt; 0), is_active BOOLEAN NOT NULL DEFAULT true
 );
+CREATE UNIQUE INDEX idx_catalog_items_replica ON catalog_items (id, is_active);
+ALTER TABLE catalog_items REPLICA IDENTITY USING INDEX idx_catalog_items_replica;
 INSERT INTO catalog_items (id, title, category, price, is_active) VALUES
     (1, 'Худи SQL Master', 'Одежда', 14500.00, true),
     (2, 'Термокружка DBA', 'Посуда',  6900.00, true),
@@ -4277,7 +4279,7 @@ CREATE SUBSCRIPTION</pre>
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Пошаговый разбор 3 вкладок:</strong> на вкладке 1 обратите внимание на фильтрацию и колонок, и строк — <code>catalog_items (id, title, category, price) WHERE (is_active = true)</code> (работает начиная с PostgreSQL 15).</p>
+              <p><strong>Пошаговый разбор 3 вкладок:</strong> на вкладке 1 обратите внимание на фильтрацию и колонок, и строк — <code>catalog_items (id, title, category, price) WHERE (is_active = true)</code> (работает начиная с PostgreSQL 15). Коротко поясните, что индекс <code>idx_catalog_items_replica</code> и <code>REPLICA IDENTITY USING INDEX</code> нужны, чтобы PostgreSQL разрешал <code>UPDATE</code>/<code>DELETE</code> при фильтрации по <code>is_active</code> — подробно это разберём через слайд.</p>
               <p>На вкладке 2 подчеркните два момента: 1) таблицу на Subscriber нужно создать заранее; 2) <code>CREATE SUBSCRIPTION</code> сам подключается по внутренней сети Docker (<code>host=pg_primary</code>) и автоматически создаёт логический слот <code>catalog_sub</code> на Publisher.</p>
             </template>
           </section>
@@ -5184,6 +5186,8 @@ CREATE TABLE catalog_items (
     price       NUMERIC(10, 2) NOT NULL CHECK (price > 0),
     is_active   BOOLEAN NOT NULL DEFAULT true
 );
+CREATE UNIQUE INDEX idx_catalog_items_replica ON catalog_items (id, is_active);
+ALTER TABLE catalog_items REPLICA IDENTITY USING INDEX idx_catalog_items_replica;
 
 INSERT INTO catalog_items (id, title, category, price, is_active) VALUES
     (1, 'Худи SQL Master',    'Одежда', 14500.00, true),

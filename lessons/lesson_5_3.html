@@ -168,6 +168,11 @@ CREATE TABLE catalog_items (
     is_active   BOOLEAN NOT NULL DEFAULT true
 );
 
+-- Чтобы публикация с фильтром WHERE (is_active = true) разрешала UPDATE/DELETE,
+-- включаем is_active в REPLICA IDENTITY через уникальный индекс
+CREATE UNIQUE INDEX idx_catalog_items_replica ON catalog_items (id, is_active);
+ALTER TABLE catalog_items REPLICA IDENTITY USING INDEX idx_catalog_items_replica;
+
 -- 4. Наполняем начальными данными
 INSERT INTO catalog_items (id, title, category, price, is_active) VALUES
     (1, 'Худи SQL Master',    'Одежда', 14500.00, true),
@@ -177,7 +182,7 @@ ON CONFLICT (id) DO NOTHING;</code></pre>
       </div>
 
       <p>
-        Теперь создадим <strong>публикацию с фильтром строк</strong> (фишка PostgreSQL 15+): пусть подписчик получает только <strong>активные товары</strong> (<code>WHERE (is_active = true)</code>) и без служебной колонки <code>is_active</code>!
+        Теперь создадим <strong>публикацию с фильтром строк</strong> (фишка PostgreSQL 15+): пусть подписчик получает только <strong>активные товары</strong> (<code>WHERE (is_active = true)</code>) и без служебной колонки <code>is_active</code>! Обрати внимание: так как публикация фильтрует строки по <code>is_active</code>, PostgreSQL требует, чтобы эта колонка входила в <code>REPLICA IDENTITY</code> — зачем нужен этот механизм и почему без него не работают <code>UPDATE</code>/<code>DELETE</code>, разберём в следующем разделе.
       </p>
 
       <div class="code-block">

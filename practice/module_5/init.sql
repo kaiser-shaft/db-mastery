@@ -80,6 +80,9 @@ CREATE TABLE catalog_sync (
     is_public   BOOLEAN NOT NULL DEFAULT true,
     secret_cost NUMERIC(10, 2) NOT NULL CHECK (secret_cost > 0) -- внутренняя себестоимость
 );
+-- Для публикации с WHERE (is_public = true) включаем is_public в REPLICA IDENTITY
+CREATE UNIQUE INDEX idx_catalog_sync_replica ON catalog_sync (id, is_public);
+ALTER TABLE catalog_sync REPLICA IDENTITY USING INDEX idx_catalog_sync_replica;
 
 -- 6. Журнал аудита СПЕЦИАЛЬНО БЕЗ PRIMARY KEY (ловушка REPLICA IDENTITY в Уроке 5.3)
 CREATE TABLE raw_audit_events (
