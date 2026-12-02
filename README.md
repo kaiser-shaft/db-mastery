@@ -5,6 +5,8 @@
 **Точки входа:** [`index.html`](index.html) (оглавление и прогресс) · [`sql_functions.html`](sql_functions.html) (арсенал функций SQL) · [`handout.html`](handout.html) (шпаргалка) · [`docker_guide.html`](docker_guide.html) (гид по стенду)  
 **Навигация:** [Старт за 30 секунд](#старт-за-30-секунд) · [Модули и стенд](#модули-и-стенд) · [Подключения и порты](#подключения-и-порты) · [Команды стенда](#команды-стенда) · [Все уроки и структура](#справочник-файлов)
 
+![Типы баз данных и семейство реляционных СУБД](database_landscape.png)
+
 ## Старт за 30 секунд
 
 Требуется **Docker Compose v2** и любой браузер.
@@ -145,6 +147,7 @@ db-mastery/
 ├── handout.html           # Сводный справочник (PostgreSQL, MySQL, ClickHouse, DWH)
 ├── docker_guide.html      # Гид по Docker-стенду и диагностике проблем
 ├── docker-compose.yaml    # Сервисы, профили и volumes стенда
+├── database_landscape.png # Инфографика: типы баз данных и семейство реляционных СУБД
 ├── assets/                # Стили, скрипты и локальные офлайн-библиотеки (fonts, highlightjs, mermaid)
 ├── lessons/               # 26 HTML-уроков (lesson_1_1.html … lesson_6_5.html)
 ├── practice/              # Практикумы по модулям (module_1 … module_6: practice.html + init*.sql)
