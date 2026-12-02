@@ -105,23 +105,37 @@ docker compose --profile mod5 up -d
 docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 
 # Смотрим логи первого старта реплики: увидим работу pg_basebackup
-docker logs course_pg_standby --tail 15</code></pre>
+docker logs course_pg_standby --tail 20</code></pre>
       </div>
 
       <div class="output-block">
         <div class="output-label">Ответ терминала</div>
         <pre>NAMES               STATUS                   PORTS
-course_pg_primary   Up 5 minutes (healthy)   0.0.0.0:5432-&gt;5432/tcp
-course_pg_standby   Up 12 seconds            0.0.0.0:5433-&gt;5432/tcp
-course_pg_logical   Up 12 seconds            0.0.0.0:5434-&gt;5432/tcp
-course_pgbouncer    Up 12 seconds            0.0.0.0:6432-&gt;5432/tcp
+course_pg_logical   Up 4 minutes             0.0.0.0:5434-&gt;5432/tcp, [::]:5434-&gt;5432/tcp
+course_pg_standby   Up 4 minutes             0.0.0.0:5433-&gt;5432/tcp, [::]:5433-&gt;5432/tcp
+course_pgbouncer    Up 4 minutes             0.0.0.0:6432-&gt;5432/tcp, [::]:6432-&gt;5432/tcp
+course_pg_primary   Up 4 minutes (healthy)   0.0.0.0:5432-&gt;5432/tcp, [::]:5432-&gt;5432/tcp
 
 --- логи course_pg_standby ---
 Клонирование pg_primary через pg_basebackup...
-31456/31456 kB (100%), 1/1 tablespace
-LOG:  entering standby mode
-LOG:  database system is ready to accept read-only connections
-LOG:  started streaming WAL from primary at 0/3000000 on timeline 1</pre>
+waiting for checkpoint
+37194/37194 kB (100%), 0/1 tablespace
+37194/37194 kB (100%), 1/1 tablespace
+
+PostgreSQL Database directory appears to contain a database; Skipping initialization
+
+2026-12-02 10:13:25.721 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-02 10:13:25.721 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-02 10:13:25.721 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-02 10:13:25.723 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-02 10:13:25.726 UTC [34] LOG:  database system was interrupted; last known up at 2026-12-02 10:13:25 UTC
+2026-12-02 10:13:25.824 UTC [34] LOG:  entering standby mode
+2026-12-02 10:13:25.824 UTC [34] LOG:  starting backup recovery with redo LSN 0/9000028, checkpoint LSN 0/9000060, on timeline ID 1
+2026-12-02 10:13:25.827 UTC [34] LOG:  redo starts at 0/9000028
+2026-12-02 10:13:25.828 UTC [34] LOG:  completed backup recovery with redo LSN 0/9000028 and end LSN 0/9000100
+2026-12-02 10:13:25.828 UTC [34] LOG:  consistent recovery state reached at 0/9000100
+2026-12-02 10:13:25.828 UTC [1] LOG:  database system is ready to accept read-only connections
+2026-12-02 10:13:25.836 UTC [35] LOG:  started streaming WAL from primary at 0/A000000 on timeline 1</pre>
       </div>
 
       <p>
