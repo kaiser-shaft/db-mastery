@@ -170,30 +170,22 @@ CREATE TABLE catalog_items (
 
 -- 4. Наполняем начальными данными
 INSERT INTO catalog_items (id, title, category, price, is_active) VALUES
-    (1, 'Худи SQL Master',    14500.00, 'Одежда', true),
-    (2, 'Термокружка DBA',     6900.00, 'Посуда', true),
-    (3, 'Архивный стикерпак',   900.00, 'Мерч',   false)
+    (1, 'Худи SQL Master',    'Одежда', 14500.00, true),
+    (2, 'Термокружка DBA',    'Посуда',  6900.00, true),
+    (3, 'Архивный стикерпак', 'Мерч',     900.00, false)
 ON CONFLICT (id) DO NOTHING;</code></pre>
       </div>
 
       <p>
-        Ой, присмотрись к порядку колонок в <code>INSERT</code> выше — <code>category</code> идёт третьей, а <code>price</code> четвёртой! Давай вставим строки с правильным порядком и сразу создадим <strong>публикацию с фильтром строк</strong> (фишка PostgreSQL 15+): пусть подписчик получает только <strong>активные товары</strong> (<code>WHERE (is_active = true)</code>) и без служебной колонки <code>is_active</code>!
+        Теперь создадим <strong>публикацию с фильтром строк</strong> (фишка PostgreSQL 15+): пусть подписчик получает только <strong>активные товары</strong> (<code>WHERE (is_active = true)</code>) и без служебной колонки <code>is_active</code>!
       </p>
 
       <div class="code-block">
         <div class="code-header">
-          <span class="code-lang">SQL · Правильная вставка и публикация с фильтром на Publisher (5432)</span>
+          <span class="code-lang">SQL · Создание публикации с фильтром на Publisher (5432)</span>
           <button class="copy-btn" type="button">Копировать</button>
         </div>
-        <pre><code class="language-sql">-- Очищаем и вставляем 3 товара с корректным порядком колонок
-TRUNCATE TABLE catalog_items;
-
-INSERT INTO catalog_items (id, title, category, price, is_active) VALUES
-    (1, 'Худи SQL Master',    'Одежда', 14500.00, true),
-    (2, 'Термокружка DBA',    'Посуда',  6900.00, true),
-    (3, 'Архивный стикерпак', 'Мерч',     900.00, false);
-
--- Создаём публикацию: отдаём только 4 колонки и только активные строки!
+        <pre><code class="language-sql">-- Создаём публикацию: отдаём только 4 колонки и только активные строки!
 CREATE PUBLICATION catalog_pub
     FOR TABLE catalog_items (id, title, category, price)
     WHERE (is_active = true);
