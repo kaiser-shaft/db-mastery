@@ -255,8 +255,16 @@ SET (fillfactor = 80);</code></pre>
 
       <h3>Проверяем молниеносный ROLLBACK в PostgreSQL</h3>
       <p>
-        Давай проверим ещё одно преимущество архитектуры PostgreSQL: обновим сразу <strong>20 000 строк</strong> внутри транзакции, а потом передумаем и сделаем <code>ROLLBACK</code>. Засеки время командой <code>\timing on</code> в <code>psql</code>!
+        Давай проверим ещё одно преимущество архитектуры PostgreSQL: обновим сразу <strong>20 000 строк</strong> внутри транзакции, а потом передумаем и сделаем <code>ROLLBACK</code>. Сначала включи таймер в интерактивной консоли <code>psql</code> отдельной командой <code>\timing on</code> (не вставляй её одним куском вместе с SQL — при многострочной вставке <code>psql</code> воспримет следующие строки как лишние аргументы <code>\timing</code> и не выполнит запросы).
       </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">psql · Шаг 1: Включаем таймер</span>
+          <button class="copy-btn" type="button">Копировать</button>
+        </div>
+        <pre><code class="language-sql">\timing on</code></pre>
+      </div>
 
       <div class="code-block">
         <div class="code-header">
@@ -273,15 +281,18 @@ CREATE TABLE duel_rollback_test (
 INSERT INTO duel_rollback_test (id, val)
 SELECT g, 0 FROM generate_series(1, 20000) AS g;
 
--- Включаем таймер в psql (работает в интерактивной консоли psql)
-\timing on
-
 BEGIN;
 UPDATE duel_rollback_test SET val = 999;
 -- Ой, передумали! Откатываем все 20 000 строк:
-ROLLBACK;
+ROLLBACK;</code></pre>
+      </div>
 
-\timing off</code></pre>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">psql · Шаг 3: Выключаем таймер</span>
+          <button class="copy-btn" type="button">Копировать</button>
+        </div>
+        <pre><code class="language-sql">\timing off</code></pre>
       </div>
 
       <div class="output-block">

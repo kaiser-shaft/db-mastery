@@ -5653,11 +5653,11 @@ ALTER TABLE duel_products
 CREATE TABLE duel_rollback_test (id INT PRIMARY KEY, val INT NOT NULL);
 INSERT INTO duel_rollback_test SELECT g, 0 FROM generate_series(1, 20000) AS g;
 
-\timing on
+-- Включи таймер в psql отдельной строкой: \timing on
 BEGIN;
 UPDATE duel_rollback_test SET val = 999; -- ~35 мс на 20 000 строк
 ROLLBACK;                                -- 0.195 мс! Мгновенно (O(1))!
-\timing off</pre>
+-- Выключи таймер: \timing off</pre>
                 </div>
 
                 <div class="tab-pane" data-pane="s2">
