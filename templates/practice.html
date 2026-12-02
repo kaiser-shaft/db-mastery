@@ -4,10 +4,10 @@
   =====================================================================
   1. Укажи уникальный ключ прогресса на <article class="lecture"
      data-practice-key="db_course_practice_mX_v1">.
-  2. Подключаются общие ассеты:
-     - ../../assets/css/diagrams.css + diagrams.js (полноэкранный зум ER-схемы)
-     - ../../assets/css/practice.css + practice.js (стили, TOC, копирование, прогресс и фильтры)
-     - ../../assets/css/theme.css + theme.js (единая тема light / dark)
+  2. Подключаются общие ассеты (при переносе в practice/module_X/ замени ../ на ../../):
+     - ../assets/css/diagrams.css + diagrams.js (полноэкранный зум ER-схемы)
+     - ../assets/css/practice.css + practice.js (стили, TOC, копирование, прогресс и фильтры)
+     - ../assets/css/theme.css + theme.js (единая тема light / dark)
   3. Поддерживаемые компоненты:
      - .practice-toolbar  — прогресс-бар + фильтры по урокам (data-lesson) и форматам (data-tags)
      - .format-legend     — 4 карточки-подсказки по форматам заданий
@@ -27,20 +27,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Практикум · Модуль X: Название модуля</title>
 
-  <link rel="stylesheet" href="../../assets/vendor/fonts/fonts.css" />
-  <link rel="stylesheet" href="../../assets/vendor/highlightjs/github-dark.min.css" />
-  <link rel="stylesheet" href="../../assets/css/diagrams.css" />
-  <link rel="stylesheet" href="../../assets/css/practice.css" />
-  <link rel="stylesheet" href="../../assets/css/theme.css" />
-  <script src="../../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../assets/vendor/fonts/fonts.css" />
+  <link rel="stylesheet" href="../assets/vendor/highlightjs/github-dark.min.css" />
+  <link rel="stylesheet" href="../assets/css/diagrams.css" />
+  <link rel="stylesheet" href="../assets/css/practice.css" />
+  <link rel="stylesheet" href="../assets/css/theme.css" />
+  <script src="../assets/js/theme.js"></script>
 </head>
 <body>
   <article class="lecture" data-practice-key="db_course_practice_mX_v1">
 
     <nav class="course-nav" aria-label="Навигация по курсу">
-      <a class="course-nav-btn primary" href="../../index.html">← Содержание курса</a>
+      <a class="course-nav-btn primary" href="../index.html">← Содержание курса</a>
       <div class="course-nav-links">
-        <a class="course-nav-btn" href="../../docker_guide.html">Гид по Docker</a>
+        <a class="course-nav-btn" href="../docker_guide.html">Гид по Docker</a>
       </div>
     </nav>
 
@@ -157,7 +157,7 @@ Get-Content practice/module_X/init.sql -Raw | docker exec -i course_pg_primary p
 
     <!-- ==================== 01. РАЗДЕЛ ЗАДАНИЙ ==================== -->
     <section id="sec-X-1" data-section-lesson="X_1">
-      <h2><span class="sec-num">X.1</span> Название раздела (2 задания) <a class="sec-lesson-link" href="../../lessons/lesson_1_1.html">Урок X.1 →</a></h2>
+      <h2><span class="sec-num">X.1</span> Название раздела (2 задания) <a class="sec-lesson-link" href="../lessons/lesson_1_1.html">Урок X.1 →</a></h2>
 
       <div class="task-card" data-task-id="X_1_1" data-lesson="X_1" data-tags="sql">
         <div class="task-head">
@@ -228,8 +228,8 @@ Get-Content practice/module_X/init.sql -Raw | docker exec -i course_pg_primary p
 
   </article>
 
-  <script src="../../assets/vendor/highlightjs/highlight.min.js"></script>
-  <script src="../../assets/js/diagrams.js" defer></script>
-  <script src="../../assets/js/practice.js" defer></script>
+  <script src="../assets/vendor/highlightjs/highlight.min.js"></script>
+  <script src="../assets/js/diagrams.js" defer></script>
+  <script src="../assets/js/practice.js" defer></script>
 </body>
 </html>
