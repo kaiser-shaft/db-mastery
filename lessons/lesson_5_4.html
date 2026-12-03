@@ -232,20 +232,38 @@ docker exec course_pg_primary psql -U student -d learning_db \
 
       <div class="code-block">
         <div class="code-header">
-          <span class="code-lang">Bash · Перезапускаем Primary с архивированием и снимаем базу для PITR</span>
+          <span class="code-lang">Bash · Шаг 1: Пересоздаём Primary с включённым archive_mode=on</span>
           <button class="copy-btn" type="button">Копировать</button>
         </div>
-        <pre><code class="language-bash"># 1. Пересоздаём контейнер pg_primary с включённым archive_mode=on
-docker compose up -d pg_primary
+        <pre><code class="language-bash">docker compose up -d pg_primary</code></pre>
+      </div>
 
-# 2. Делаем физический базовый бэкап в /backups/base_pitr
-docker exec -u postgres course_pg_primary bash -c "
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Bash · Шаг 2: Снимаем физический базовый бэкап в /backups/base_pitr и проверяем архив</span>
+          <button class="copy-btn" type="button">Копировать</button>
+        </div>
+        <pre><code class="language-bash">docker exec -u postgres course_pg_primary bash -c "
   rm -rf /backups/base_pitr &amp;&amp;
   pg_basebackup -U student -D /backups/base_pitr -Ft -z -P
 "
+docker exec course_pg_primary ls -lh /backups/base_pitr</code></pre>
+      </div>
 
-# 3. Записываем данные и ставим именованную точку восстановления (restore point)
-docker exec course_pg_primary psql -U student -d learning_db -c "
+      <div class="output-block">
+        <div class="output-label">Ответ терминала (Шаг 2)</div>
+        <pre>32768/32768 kB (100%), 1/1 tablespace
+total 4.3M
+-rw------- 1 postgres postgres 4.2M Nov 26 10:19 base.tar.gz
+-rw------- 1 postgres postgres  84K Nov 26 10:19 pg_wal.tar.gz</pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Bash · Шаг 3: Пишем данные, ставим закладку, имитируем ошибку и сбрасываем WAL</span>
+          <button class="copy-btn" type="button">Копировать</button>
+        </div>
+        <pre><code class="language-bash">docker exec course_pg_primary psql -U student -d learning_db -c "
   DROP TABLE IF EXISTS pitr_ledger;
   CREATE TABLE pitr_ledger (id SERIAL PRIMARY KEY, note TEXT, ts TIMESTAMPTZ DEFAULT now());
   INSERT INTO pitr_ledger (note) VALUES ('Платёж №1 — валидный'), ('Платёж №2 — валидный');
@@ -258,20 +276,12 @@ docker exec course_pg_primary psql -U student -d learning_db -c "
 
   -- Принудительно закрываем текущий сегмент WAL, чтобы он сразу ушёл в /backups/wal
   SELECT pg_switch_wal();
-"
-
-# 4. Проверяем созданный архив, статистику архиватора и реальные файлы WAL на диске!
-docker exec course_pg_primary ls -lh /backups/base_pitr
-docker exec course_pg_primary psql -U student -d learning_db -c "
-  SELECT archived_count, last_archived_wal, failed_count FROM pg_stat_archiver;
-"
-docker exec course_pg_primary ls -lh /backups/wal | tail -n 5</code></pre>
+"</code></pre>
       </div>
 
       <div class="output-block">
-        <div class="output-label">Ответ терминала и PostgreSQL</div>
-        <pre>32768/32768 kB (100%), 1/1 tablespace
- pg_create_restore_point
+        <div class="output-label">Ответ PostgreSQL (Шаг 3)</div>
+        <pre> pg_create_restore_point
 -------------------------
  0/501B240
 (1 row)
@@ -279,13 +289,23 @@ docker exec course_pg_primary ls -lh /backups/wal | tail -n 5</code></pre>
  pg_switch_wal
 ---------------
  0/501B3A8
-(1 row)
+(1 row)</pre>
+      </div>
 
-total 4.3M
--rw------- 1 postgres postgres 4.2M Nov 26 10:19 base.tar.gz
--rw------- 1 postgres postgres  84K Nov 26 10:19 pg_wal.tar.gz
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Bash · Шаг 4: Проверяем статистику архиватора и реальные файлы WAL на диске</span>
+          <button class="copy-btn" type="button">Копировать</button>
+        </div>
+        <pre><code class="language-bash">docker exec course_pg_primary psql -U student -d learning_db -c "
+  SELECT archived_count, last_archived_wal, failed_count FROM pg_stat_archiver;
+"
+docker exec course_pg_primary ls -lh /backups/wal | tail -n 5</code></pre>
+      </div>
 
- archived_count |    last_archived_wal     | failed_count
+      <div class="output-block">
+        <div class="output-label">Ответ терминала и PostgreSQL (Шаг 4)</div>
+        <pre> archived_count |    last_archived_wal     | failed_count
 ----------------+--------------------------+--------------
               2 | 000000010000000000000005 |            0
 (1 row)
