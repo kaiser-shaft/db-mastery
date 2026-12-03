@@ -138,29 +138,52 @@ docker exec -it course_clickhouse clickhouse-client \
 
       <h3>Пример 1. Главная ошибка новичка при создании таблицы в ClickHouse</h3>
       <p>
-        Главный рабочий движок таблиц в ClickHouse называется <code>MergeTree</code> (дерево слияний). Он автоматически сортирует данные на диске и режет их на аккуратные кусочки-пачки. Если после PostgreSQL попробовать создать таблицу <code>MergeTree</code> просто со списком колонок, ClickHouse сразу остановит тебя:
+        Главный рабочий движок таблиц в ClickHouse называется <code>MergeTree</code> (дерево слияний). Он автоматически сортирует данные на диске и режет их на аккуратные кусочки-пачки. Если после PostgreSQL создать таблицу <code>MergeTree</code> просто со списком колонок без <code>ORDER BY</code>, современный ClickHouse (25.11+) даже не ругнётся — но тихо подложит ловушку:
       </p>
 
       <div class="code-block">
         <div class="code-header">
-          <span class="code-lang">SQL · Попытка создать MergeTree без ORDER BY</span>
+          <span class="code-lang">SQL · Создание MergeTree без ORDER BY</span>
           <button class="copy-btn" type="button">Копировать</button>
         </div>
-        <pre><code class="language-sql">CREATE TABLE sales_broken (
+        <pre><code class="language-sql">DROP TABLE IF EXISTS sales_broken;
+
+CREATE TABLE sales_broken (
     sale_id UInt64,
     amount  UInt32
-) ENGINE = MergeTree();</code></pre>
+) ENGINE = MergeTree();
+
+SHOW CREATE TABLE sales_broken;</code></pre>
       </div>
 
-      <div class="error-block">
-        <div class="output-label">Ошибка ClickHouse</div>
-        <pre>Received exception from server:
-Code: 36. DB::Exception: You must provide an ORDER BY or PRIMARY KEY expression in the table definition. (BAD_ARGUMENTS)</pre>
+      <div class="output-block">
+        <div class="output-label">Ответ ClickHouse (25.11+)</div>
+        <pre>Ok.
+
+CREATE TABLE analytics_db.sales_broken
+(
+    `sale_id` UInt64,
+    `amount` UInt32
+)
+ENGINE = MergeTree
+ORDER BY tuple()
+SETTINGS index_granularity = 8192</pre>
       </div>
 
       <p>
-        Почему ClickHouse такой строгий? Потому что вся его бешеная скорость держится на том, что данные на диске <strong>физически отсортированы</strong> по ключу <code>ORDER BY</code>! Без указания порядка сортировки движок <code>MergeTree</code> просто не знает, как разложить колонки и построить индекс. (Если сортировка совсем не нужна, явно пишут <code>ORDER BY tuple()</code>.)
+        Посмотри на строчку <code>ORDER BY tuple()</code>! Вся бешеная скорость ClickHouse держится на том, что данные на диске <strong>физически отсортированы</strong> по ключу <code>ORDER BY</code> и по нему строится разреженный первичный индекс. Пустой кортеж <code>tuple()</code> означает, что сортировки и индекса нет вообще — каждый запрос с <code>WHERE</code> будет читать таблицу целиком.
       </p>
+
+      <aside class="callout warn">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <div class="callout-body">
+          <strong>Примечание по версиям ClickHouse:</strong> До версии <strong>25.11</strong> такой запрос сразу падал с ошибкой <code>Code: 36 (BAD_ARGUMENTS): You must provide an ORDER BY or PRIMARY KEY expression</code>. Начиная с 25.11 настройка <code>create_table_empty_primary_key_by_default</code> включена по умолчанию — таблица создаётся с <code>ORDER BY tuple()</code>. Воспроизвести старый строгий режим можно командой <code>SET create_table_empty_primary_key_by_default = 0;</code>.
+        </div>
+      </aside>
 
       <h3>Пример 2. Создаём <code>sales_raw</code> на 2 000 000 строк и считаем выручку</h3>
       <p>

@@ -4906,7 +4906,7 @@ SELECT event_date, title FROM dwh_part.lab_events_2025 ORDER BY event_date;
                     <span class="lang-pill bash" data-lang-badge>BASH</span>
                     <div class="code-tabs">
                       <button class="code-tab active" type="button" data-tab="t1" data-lang="bash">1. Запуск и вход</button>
-                      <button class="code-tab" type="button" data-tab="t2" data-lang="sql">2. Краш-тест MergeTree без ORDER BY</button>
+                      <button class="code-tab" type="button" data-tab="t2" data-lang="sql">2. Ловушка MergeTree без ORDER BY</button>
                     </div>
                   </div>
                   <button class="copy-code-btn" type="button">Копировать</button>
@@ -4924,11 +4924,15 @@ docker exec -it course_clickhouse clickhouse-client \
                 </div>
 
                 <div class="tab-pane" data-pane="t2">
-<pre class="code-pre" data-lang="sql">-- После PostgreSQL новички пытаются создать таблицу просто с ENGINE = MergeTree():
+<pre class="code-pre" data-lang="sql">-- После PostgreSQL новички создают таблицу просто с ENGINE = MergeTree():
+DROP TABLE IF EXISTS sales_broken;
+
 CREATE TABLE sales_broken (
     sale_id UInt64,
     amount  UInt32
-) ENGINE = MergeTree();</pre>
+) ENGINE = MergeTree();
+
+SHOW CREATE TABLE sales_broken;</pre>
                 </div>
               </div>
 
@@ -4941,21 +4945,29 @@ CREATE TABLE sales_broken (
                 </div>
 
                 <div class="tab-pane" data-pane="t2">
-                  <div class="console-card error">
-                    <div class="console-head">Ошибка ClickHouse · Code 36 (BAD_ARGUMENTS)</div>
-<pre class="console-pre">Received exception from server:
-Code: 36. DB::Exception: You must provide an ORDER BY or PRIMARY KEY expression in the table definition. (BAD_ARGUMENTS)</pre>
+                  <div class="console-card">
+                    <div class="console-head">Ответ ClickHouse (25.11+) · Тихая ловушка ORDER BY tuple()</div>
+<pre class="console-pre">Ok.
+
+CREATE TABLE analytics_db.sales_broken
+(
+    `sale_id` UInt64,
+    `amount` UInt32
+)
+ENGINE = MergeTree
+ORDER BY tuple()
+SETTINGS index_granularity = 8192</pre>
                   </div>
                   <div class="callout">
                     <span class="callout-icon">📐</span>
-                    <div><strong>Почему так строго?</strong> Скорость <code class="inline">MergeTree</code> держится на том, что данные на диске <strong>физически отсортированы</strong> по ключу <code class="inline">ORDER BY</code>. Если сортировка не нужна, явно пишут <code class="inline">ORDER BY tuple()</code>.</div>
+                    <div><strong>Тихая ловушка (ClickHouse 25.11+):</strong> таблица создаётся с <code class="inline">ORDER BY tuple()</code> — без сортировки и первичного индекса (каждый <code class="inline">WHERE</code> — полный скан!). В версиях до 25.11 (или при <code class="inline">SET create_table_empty_primary_key_by_default = 0</code>) этот запрос падал с ошибкой <code class="inline">Code: 36 (BAD_ARGUMENTS)</code>.</div>
                   </div>
                 </div>
               </div>
             </div>
             <template class="slide-notes">
               <p><strong>Живой старт ClickHouse:</strong> обратите внимание на флаг <code>--profile mod6</code>. Если просто написать <code>docker compose up -d</code>, ClickHouse не поднимется, потому что он в профиле <code>mod6</code>!</p>
-              <p>На вкладке 2 разберите ошибку Code 36: в отличие от PostgreSQL (где строки лежат в куче вразброс), в ClickHouse порядок сортировки <code>ORDER BY</code> — сердце таблицы.</p>
+              <p>На вкладке 2 разберите ловушку <code>ORDER BY tuple()</code>: начиная с ClickHouse 25.11 (<code>create_table_empty_primary_key_by_default = 1</code>) таблица без <code>ORDER BY</code> создаётся молча, но без индекса. Раньше сервер сразу падал с ошибкой Code 36 — при желании можно показать это через <code>SET create_table_empty_primary_key_by_default = 0;</code>.</p>
             </template>
           </section>
 
@@ -5940,11 +5952,17 @@ ORDER BY total_revenue DESC;</pre>
 -- =====================================================================
 
 -- === Пример 1. Главная ошибка новичка: MergeTree без ORDER BY ===
--- [КРАШ-ТЕСТ: раскомментируй для проверки ошибки Code: 36 (BAD_ARGUMENTS)]
--- CREATE TABLE sales_broken (
---     sale_id UInt64,
---     amount  UInt32
--- ) ENGINE = MergeTree();
+-- В ClickHouse 25.11+ создаётся молча с ORDER BY tuple() (без индекса!).
+-- Для проверки старой ошибки Code: 36 (BAD_ARGUMENTS) выполни сначала:
+-- SET create_table_empty_primary_key_by_default = 0;
+DROP TABLE IF EXISTS sales_broken;
+
+CREATE TABLE sales_broken (
+    sale_id UInt64,
+    amount  UInt32
+) ENGINE = MergeTree();
+
+SHOW CREATE TABLE sales_broken;
 
 -- === Пример 2. Создаём sales_raw на 2 000 000 строк и считаем выручку ===
 DROP TABLE IF EXISTS sales_raw;
