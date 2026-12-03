@@ -1573,7 +1573,9 @@ docker exec course_pg_primary bash -c "mkdir -p /backups/wal &amp;&amp; chown -R
               <pre><code class="language-bash">docker exec -u postgres course_pg_primary bash -c "
   rm -rf /backups/base_pitr &amp;&amp;
   pg_basebackup -U student -D /backups/base_pitr -Ft -z -P
-"</code></pre>
+"
+# Проверяем, что base.tar.gz создан (на хосте ./backups/base_pitr имеет права 0700 от postgres — это норма):
+docker exec course_pg_primary ls -lh /backups/base_pitr</code></pre>
             </div>
 
             <div class="code-block">

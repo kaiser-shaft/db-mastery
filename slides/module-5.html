@@ -5648,7 +5648,9 @@ docker exec course_pg_primary psql -U student -d learning_db -c "
                 </div>
 
                 <div class="tab-pane" data-pane="p3">
-<pre class="code-pre" data-lang="bash"># Проверяем статистику архиватора и реальные 16-МБ файлы WAL
+<pre class="code-pre" data-lang="bash"># Проверяем архив base_pitr, статистику архиватора и 16-МБ файлы WAL
+docker exec course_pg_primary ls -lh /backups/base_pitr
+
 docker exec course_pg_primary psql -U student -d learning_db -c "
   SELECT archived_count, last_archived_wal, failed_count
   FROM pg_stat_archiver;"
@@ -5675,8 +5677,10 @@ pg_create_restore_point: 0/501B240   |   pg_switch_wal: 0/501B3A8</pre>
 
                 <div class="tab-pane" data-pane="p3">
                   <div class="console-card">
-                    <div class="console-head">Ответ pg_stat_archiver и /backups/wal · failed_count = 0!</div>
-<pre class="console-pre" style="font-size:12px; line-height:1.36;"> archived_count |    last_archived_wal     | failed_count
+                    <div class="console-head">Ответ base_pitr, pg_stat_archiver и /backups/wal · failed_count = 0!</div>
+<pre class="console-pre" style="font-size:12px; line-height:1.36;">-rw------- 1 postgres postgres 4.2M ... base.tar.gz
+-rw------- 1 postgres postgres  84K ... pg_wal.tar.gz
+ archived_count |    last_archived_wal     | failed_count
 ----------------+--------------------------+--------------
               2 | 000000010000000000000005 |            0
 -rw------- 1 postgres postgres 16M ... 000000010000000000000004
@@ -5756,7 +5760,7 @@ WARNING: archiving write-ahead log file "00000001...0006"
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Осторожность при восстановлении:</strong> всегда распаковывайте <code>base.tar.gz</code> на <em>новый/чистый</em> экземпляр, никогда не затирайте живую папку <code>$PGDATA</code> без копии!</p>
+              <p><strong>Осторожность при восстановлении:</strong> всегда распаковывайте <code>base.tar.gz</code> (его создаёт <code>pg_basebackup -Ft -z</code> с предыдущего шага; на хосте папка <code>./backups/base_pitr</code> имеет права <code>0700</code> от <code>postgres</code>) на <em>новый/чистый</em> экземпляр, никогда не затирайте живую папку <code>$PGDATA</code> без копии! Полный живой сценарий восстановления студенты выполнят в задании 5.4.4.</p>
               <p>Объясните шутку про «бэкап Шрёдингера» и проговорите правило <strong>3-2-1</strong> + два главных промышленных инструмента для PostgreSQL: <strong>pgBackRest</strong> и <strong>WAL-G</strong>.</p>
             </template>
           </section>

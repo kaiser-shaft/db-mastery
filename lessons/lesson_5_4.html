@@ -260,7 +260,8 @@ docker exec course_pg_primary psql -U student -d learning_db -c "
   SELECT pg_switch_wal();
 "
 
-# 4. Проверяем статистику архиватора и реальные файлы WAL на диске!
+# 4. Проверяем созданный архив, статистику архиватора и реальные файлы WAL на диске!
+docker exec course_pg_primary ls -lh /backups/base_pitr
 docker exec course_pg_primary psql -U student -d learning_db -c "
   SELECT archived_count, last_archived_wal, failed_count FROM pg_stat_archiver;
 "
@@ -280,6 +281,10 @@ docker exec course_pg_primary ls -lh /backups/wal | tail -n 5</code></pre>
  0/501B3A8
 (1 row)
 
+total 4.3M
+-rw------- 1 postgres postgres 4.2M Nov 26 10:19 base.tar.gz
+-rw------- 1 postgres postgres  84K Nov 26 10:19 pg_wal.tar.gz
+
  archived_count |    last_archived_wal     | failed_count
 ----------------+--------------------------+--------------
               2 | 000000010000000000000005 |            0
@@ -293,6 +298,17 @@ docker exec course_pg_primary ls -lh /backups/wal | tail -n 5</code></pre>
       <p>
         Когда наступает реальная авария, ты разворачиваешь <code>base.tar.gz</code> из <code>/backups/base_pitr</code> на чистый экземпляр PostgreSQL (никогда не затирай живую папку данных без копии!), кладёшь в каталог данных пустой файл <code>recovery.signal</code> и добавляешь в <code>postgresql.auto.conf</code> всего 3 строчки:
       </p>
+
+      <aside class="callout tip">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <div class="callout-body">
+          <strong>Где лежит <code>base.tar.gz</code> и что нужно делать здесь?</strong>
+          Архив <code>base.tar.gz</code> создаётся автоматически командой <code>pg_basebackup -Ft -z</code> из Практики 2. На хосте папка <code>./backups/base_pitr</code> может выдавать <code>Permission denied</code> — это норма: PostgreSQL создаёт её с правами <code>0700</code> для пользователя <code>postgres</code>, а проверить файл можно изнутри контейнера (<code>docker exec course_pg_primary ls -lh /backups/base_pitr</code>).<br />
+          Этот блок ниже — <strong>справочная схема конфига</strong> (вручную здесь ничего менять не нужно). Полноценный запуск PITR с распаковкой <code>base.tar.gz</code> во временном контейнере мы выполним в <a href="../practice/module_5/practice.html#sec-5-4">практическом задании 5.4.4</a>.
+        </div>
+      </aside>
 
       <div class="code-block">
         <div class="code-header">
