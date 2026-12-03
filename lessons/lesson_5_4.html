@@ -483,7 +483,7 @@ WARNING:  archiving write-ahead log file "000000010000000000000006" failed too m
         <pre><code class="language-bash"># 1. Делаем обычный SQL-запрос к learning_db ЧЕРЕЗ PgBouncer
 docker exec -e PGPASSWORD=student_pass course_pg_primary \
   psql -h pgbouncer -p 5432 -U student -d learning_db \
-  -c "SELECT 'Привет через PgBouncer!' AS greeting, pg_backend_pid() AS pg_pid;"
+  -c "SELECT 'Привет через PgBouncer' AS greeting, pg_backend_pid() AS pg_pid;"
 
 # 2. Подключаемся к виртуальной админ-базе pgbouncer и смотрим пулы
 docker exec -e PGPASSWORD=student_pass course_pg_primary \
@@ -495,7 +495,7 @@ docker exec -e PGPASSWORD=student_pass course_pg_primary \
         <div class="output-label">Ответ PgBouncer</div>
         <pre>        greeting         | pg_pid
 -------------------------+--------
- Привет через PgBouncer! |    142
+ Привет через PgBouncer  |    142
 (1 row)
 
  database    |  user   | cl_active | cl_waiting | sv_active | sv_idle | sv_used | maxwait

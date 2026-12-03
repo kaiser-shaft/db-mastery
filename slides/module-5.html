@@ -5961,7 +5961,7 @@ WARNING: archiving write-ahead log file "00000001...0006"
 <pre class="code-pre compact" data-lang="bash"># 1. Обычный SQL-запрос к learning_db ЧЕРЕЗ PgBouncer (внутри сети Docker порт 5432)
 docker exec -e PGPASSWORD=student_pass course_pg_primary \
   psql -h pgbouncer -p 5432 -U student -d learning_db \
-  -c "SELECT 'Привет через PgBouncer!' AS greeting, pg_backend_pid() AS pg_pid;"
+  -c "SELECT 'Привет через PgBouncer' AS greeting, pg_backend_pid() AS pg_pid;"
 
 # 2. Подключаемся к виртуальной админ-базе pgbouncer и смотрим пулы
 docker exec -e PGPASSWORD=student_pass course_pg_primary \
@@ -6470,7 +6470,7 @@ FROM pg_stat_archiver;
 
 -- === Практика 4: Проверка работы через PgBouncer ===
 -- SQL через PgBouncer:
-SELECT 'Привет через PgBouncer!' AS greeting, pg_backend_pid() AS pg_pid;
+SELECT 'Привет через PgBouncer' AS greeting, pg_backend_pid() AS pg_pid;
 -- В админ-базе pgbouncer (-d pgbouncer):
 -- SHOW POOLS;
 -- SHOW DATABASES;

@@ -38,10 +38,10 @@ services:
       - -c
       - shared_preload_libraries=pg_stat_statements
       # Для Урока 5.4 (PITR) раскомментируй 4 строки ниже и перезапусти контейнер:
-      #- -c
-      #- archive_mode=on
-      #- -c
-      #- archive_command=mkdir -p /backups/wal && test ! -f /backups/wal/%f && cp %p /backups/wal/%f
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=mkdir -p /backups/wal && test ! -f /backups/wal/%f && cp %p /backups/wal/%f
     configs:
       - source: pg_enable_replication
         target: /docker-entrypoint-initdb.d/01-enable-replication.sh
@@ -150,6 +150,7 @@ services:
       DB_NAME: learning_db
       DB_USER: student
       DB_PASSWORD: student_pass
+      ADMIN_USERS: student
       POOL_MODE: transaction
       AUTH_TYPE: scram-sha-256
       MAX_CLIENT_CONN: "200"
