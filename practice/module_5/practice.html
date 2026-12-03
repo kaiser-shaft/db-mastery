@@ -1717,6 +1717,25 @@ WHERE backend_type = 'client backend';</code></pre>
           <p class="solution-note"><strong>Итог Модуля 5:</strong> этот запрос объединяет все 4 урока в единый мониторинг — именно такие проверки заводят в экспортеры Prometheus / Grafana и ночные алерты на продакшене.</p>
         </details>
       </div>
+
+      <div class="task-card">
+        <div class="task-head">
+          <div class="task-title-wrap">
+            <div class="task-title">↺ Финальный Cleanup Модуля 5 (перед переходом к Модулю 6)</div>
+          </div>
+        </div>
+        <p class="task-desc">
+          Когда закончишь все задания 5.4, закомментируй обратно 4 строки <code>archive_mode=on</code> / <code>archive_command</code> в <code>docker-compose.yaml</code>, чтобы в Модуле 6 на диске не копились 16-МБ сегменты WAL, и примени изменения:
+        </p>
+        <div class="code-block cleanup-code">
+          <div class="code-header"><span class="code-lang"><span class="node-pill node-host">Host Bash</span> Откат archive_mode=off и очистка временных бэкапов</span><button class="copy-btn" type="button">Копировать</button></div>
+          <pre><code class="language-bash"># 1. Закомментируй 4 строки archive_mode / archive_command в docker-compose.yaml и перезапусти Primary:
+docker compose up -d pg_primary
+
+# 2. (Опционально) Удали учебные архивы PITR (внутри контейнера, чтобы не упереться в права 0700):
+docker exec course_pg_primary rm -rf /backups/base_pitr /backups/wal/*</code></pre>
+        </div>
+      </div>
     </section>
 
     <div class="empty-filter" id="empty-filter">

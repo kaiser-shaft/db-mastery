@@ -827,6 +827,17 @@ ORDER BY connections_cnt DESC;</code></pre>
           <strong>Хочешь больше практики?</strong> Открой <a href="../practice/module_5/practice.html#sec-5-4"><strong>Практикум по Уроку 5.4 →</strong></a> — там 11 пошаговых заданий с ответами на <code>pg_dump / pg_restore</code>, архивирование WAL и <strong>PITR</strong>, стресс-тест <strong>PgBouncer</strong> под 25 клиентами и финальный дашборд дежурного DBA.
         </div>
       </aside>
+
+      <aside class="callout warn">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <div class="callout-body">
+          <strong>После завершения урока и практики 5.4:</strong> закомментируй обратно 4 строки <code>archive_mode=on</code> / <code>archive_command</code> в <code>docker-compose.yaml</code> и перезапусти контейнер (<code>docker compose up -d pg_primary</code>), чтобы в Модуле 6 сегменты WAL не копились в <code>./backups/wal</code>.
+        </div>
+      </aside>
     </section>
 
     <!-- ==================== 4. ИТОГ УРОКА ==================== -->
