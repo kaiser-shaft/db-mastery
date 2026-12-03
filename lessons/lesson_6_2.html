@@ -413,14 +413,52 @@ FROM dwh_part.fact_sales_2026_01;
 
     <section>
       <h2><span class="sec-num">04</span> Обычное VIEW против Материализованного (MATERIALIZED VIEW)</h2>
+      <h3>Что такое обычное представление (VIEW) и зачем оно нужно?</h3>
       <p>
-        Партиционирование отлично помогло сократить объём чтения с 300 000 строк до 93 000. Но представь, что каждый понедельник в 9:00 утра <strong>500 менеджеров</strong> одновременно открывают один и тот же дашборд: «Выручка по городам и категориям за каждый месяц». Даже если запрос бегает за 50 миллисекунд, 500 одинаковых тяжёлых подсчётов подряд перегрузят процессор!
+        Партиционирование отлично помогло сократить объём чтения с 300 000 строк до 93 000. Теперь представь, что аналитики и BI-инструменты каждый день строят один и тот же отчёт: «Выручка по городам и категориям за каждый месяц». Заставлять каждого вручную переписывать <code>DATE_TRUNC</code>, <code>GROUP BY</code> и формулы агрегации неудобно и опасно — кто-нибудь обязательно ошибётся.
+      </p>
+      <p>
+        Первая естественная идея — завернуть этот запрос в <strong>обычное представление (<code>VIEW</code>)</strong>. Представление — это <em>виртуальная таблица</em>: ты сохраняешь <code>SELECT</code>-запрос в базе под удобным именем и дальше работаешь с ним точно так же, как с обычной таблицей:
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">SQL · Обычное представление (VIEW) поверх партиционированной таблицы</span>
+          <button class="copy-btn" type="button">Копировать</button>
+        </div>
+        <pre><code class="language-sql">CREATE OR REPLACE VIEW dwh_part.v_monthly_city_revenue AS
+SELECT
+    DATE_TRUNC('month', sale_date)::DATE AS month_start,
+    city_name,
+    category,
+    SUM(qty)          AS total_qty,
+    SUM(total_amount) AS total_revenue
+FROM dwh_part.fact_sales_part
+GROUP BY DATE_TRUNC('month', sale_date)::DATE, city_name, category;
+
+-- Теперь менеджер или BI-система пишет короткий и понятный запрос:
+SELECT city_name, SUM(total_revenue) AS feb_revenue
+FROM dwh_part.v_monthly_city_revenue
+WHERE month_start = DATE '2026-02-01'
+GROUP BY city_name;</code></pre>
+      </div>
+
+      <p>Обычное <code>VIEW</code> само по себе — отличный рабочий инструмент, который решает три задачи:</p>
+      <ul>
+        <li><strong>Скрывает сложность SQL:</strong> прячет за простым именем многоэтажные <code>JOIN</code>, фильтры и единую бизнес-формулу (как витрина <code>v_sales_mart</code> из Задания 4 Урока 6.1).</li>
+        <li><strong>Ограничивает доступ (безопасность):</strong> можно выдать права только на <code>VIEW</code>, скрыв чувствительные колонки вроде телефона, email или себестоимости.</li>
+        <li><strong>Всегда показывает свежие данные и не занимает место:</strong> данные не дублируются на диске, а само представление не требует ручного обновления.</li>
+      </ul>
+
+      <h3>Когда обычного VIEW перестаёт хватать: рецепт против готовой кастрюли</h3>
+      <p>
+        Но представь, что каждый понедельник в 9:00 утра <strong>500 менеджеров</strong> одновременно открывают один и тот же дашборд поверх <code>v_monthly_city_revenue</code>. Даже если один запрос бегает за 25–50 миллисекунд, 500 одинаковых тяжёлых подсчётов подряд перегрузят процессор!
       </p>
       <p>
         Подумай о разнице между <strong>рецептом борща</strong> и <strong>готовой кастрюлей борща в холодильнике</strong>:
       </p>
       <ul>
-        <li><strong>Обычное представление (<code>VIEW</code>)</strong> — это просто сохранённый <em>рецепт</em>. Оно не хранит никаких данных на диске. Каждый раз, когда менеджер делает <code>SELECT * FROM v_revenue</code>, PostgreSQL заново «режет овощи и варит суп» — бежит в <code>fact_sales_part</code> и заново суммирует сотни тысяч строк.</li>
+        <li><strong>Обычное представление (<code>VIEW</code>)</strong> — это просто сохранённый <em>рецепт</em>. Оно не хранит никаких данных на диске. Каждый раз, когда менеджер делает <code>SELECT * FROM v_monthly_city_revenue</code>, PostgreSQL заново «режет овощи и варит суп» — бежит в <code>fact_sales_part</code> и заново суммирует сотни тысяч строк.</li>
         <li><strong>Материализованное представление (<code>MATERIALIZED VIEW</code>)</strong> — это <em>готовая кастрюля</em>. PostgreSQL один раз выполняет тяжёлый <code>GROUP BY</code> и <strong>физически сохраняет маленькую готовую табличку на диск</strong>. Когда 500 менеджеров открывают дашборд, база не считает ничего заново — она за доли миллисекунды отдаёт 25 готовых строчек!</li>
       </ul>
 
@@ -623,6 +661,10 @@ REFRESH MATERIALIZED VIEW
             <tr>
               <td><strong><code>DEFAULT</code> и <code>DETACH</code></strong></td>
               <td>Папка <code>DEFAULT</code> спасёт от падения вставки вне диапазона. <code>DETACH PARTITION [CONCURRENTLY]</code> отцепляет старый месяц за миллисекунды без <code>DELETE</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Обычное <code>VIEW</code></strong></td>
+              <td>Виртуальная таблица (сохранённый <code>SELECT</code>). Прячет сложные <code>JOIN</code> и скрывает лишние колонки, занимает 0 байт и всегда актуально, но пересчитывается при каждом запросе.</td>
             </tr>
             <tr>
               <td><strong><code>MATERIALIZED VIEW</code></strong></td>

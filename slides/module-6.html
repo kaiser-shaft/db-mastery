@@ -3841,7 +3841,58 @@ FROM dwh_part.fact_sales_2026_01;
             </template>
           </section>
 
-          <!-- СЛАЙД 09: VIEW VS MATERIALIZED VIEW -->
+          <!-- СЛАЙД 09: ЧТО ТАКОЕ ОБЫЧНОЕ VIEW И ЗАЧЕМ ОНО НУЖНО -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker">04 · Виртуальные таблицы</div>
+                <h2 class="slide-title">Что такое обычное <code class="inline">VIEW</code> и зачем оно нужно?</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="code-card">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <span class="code-title">Виртуальная таблица = сохранённый SELECT под удобным именем</span>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
+<pre class="code-pre compact" data-lang="sql">CREATE OR REPLACE VIEW dwh_part.v_monthly_city_revenue AS
+SELECT DATE_TRUNC('month', sale_date)::DATE AS month_start,
+       city_name, category,
+       SUM(qty) AS total_qty, SUM(total_amount) AS total_revenue
+FROM dwh_part.fact_sales_part
+GROUP BY 1, 2, 3;
+
+-- Аналитик обращается к VIEW точно так же, как к обычной таблице:
+SELECT city_name, SUM(total_revenue) FROM dwh_part.v_monthly_city_revenue
+WHERE month_start = DATE '2026-02-01' GROUP BY city_name;</pre>
+              </div>
+
+              <div class="grid-3 fragment" style="flex:1;">
+                <div class="card">
+                  <div class="card-title">🧩 Прячет сложность</div>
+                  <p>Скрывает 5–6 <code class="inline">JOIN</code>, фильтры и единую формулу расчёта выручки (как <code class="inline">v_sales_mart</code> в Уроке 6.1).</p>
+                </div>
+                <div class="card">
+                  <div class="card-title">🔒 Безопасность</div>
+                  <p>Позволяет выдать BI или сервису доступ только к нужным строкам и скрыть лишние колонки (телефон, себестоимость).</p>
+                </div>
+                <div class="card">
+                  <div class="card-title">⚡ 0 байт и свежесть</div>
+                  <p>Не копирует данные на диск и всегда возвращает актуальный результат без ручного обновления.</p>
+                </div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Зачем этот слайд:</strong> убедитесь, что студенты понимают ценность обычного <code>VIEW</code> самого по себе — это не «устаревшая версия» <code>MATERIALIZED VIEW</code>, а инструмент удобства, единой бизнес-логики и разграничения доступа.</p>
+              <p><strong>Переход к следующему слайду:</strong> «Всё отлично, пока запрос лёгкий. Но что случится в понедельник в 9:00, когда 500 менеджеров одновременно откроют дашборд поверх этого <code>VIEW</code>?»</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 10: VIEW VS MATERIALIZED VIEW -->
           <section class="slide">
             <div class="slide-head">
               <div>
