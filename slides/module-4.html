@@ -15,10 +15,10 @@
       <div class="topbar-left">
         <span class="brand-dot"></span>
         <nav class="lesson-pills" id="lessonPills" aria-label="Уроки модуля"></nav>
-        <div class="course-crumb" id="courseCrumb">Модуль 1</div>
+        <div class="course-crumb" id="courseCrumb">Модуль 4</div>
       </div>
       <div class="topbar-actions">
-        <button class="ctrl-btn" id="copyLessonSqlBtn" type="button">SQL урока 1.1</button>
+        <button class="ctrl-btn" id="copyLessonSqlBtn" type="button">SQL урока 4.1</button>
         <button class="ctrl-btn" id="notesToggleBtn" type="button">Заметки <kbd>N</kbd></button>
         <button class="ctrl-btn" id="fullscreenBtn" type="button">Экран <kbd>F</kbd></button>
       </div>
@@ -66,7 +66,7 @@
             </template>
           </section>
 
-          <!-- СЛАЙД 02: ЗАЧЕМ НУЖНЫ ТРАНЗАКЦИИ (SVG + СРАВНЕНИЕ) -->
+          <!-- СЛАЙД 02А: ЗАЧЕМ НУЖНЫ ТРАНЗАКЦИИ (SVG + АНАЛОГИЯ) -->
           <section class="slide">
             <div class="slide-head">
               <div>
@@ -76,7 +76,9 @@
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="svg-card">
+              <p style="font-size:16.5px;">Чтобы перевод 300 монет между счетами не оборвался посередине, SQL-команды объединяют в неделимый блок:</p>
+
+              <div class="svg-card" style="flex:1; display:flex; align-items:center;">
                 <svg viewBox="0 0 1120 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Жизненный цикл транзакции: BEGIN, выполнение SQL, проверка успеха, COMMIT или ROLLBACK">
                   <defs>
                     <marker id="l4-1-arrIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -114,79 +116,91 @@
                   <line x1="478" y1="92" x2="522" y2="92" stroke="#4338CA" stroke-width="2.5" marker-end="url(#l4-1-arrIndigo)" />
 
                   <path d="M 738 76 C 776 76, 778 46, 818 46" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#l4-1-arrGreen)" />
-                  <rect x="748" y="34" width="54" height="22" rx="6" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1" />
-                  <text x="775" y="49" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="800" fill="#065F46">Да</text>
+                  <rect x="746" y="33" width="58" height="24" rx="6" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1" />
+                  <text x="775" y="49" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="800" fill="#065F46">Да</text>
 
                   <path d="M 738 108 C 776 108, 778 138, 818 138" fill="none" stroke="#DC2626" stroke-width="2.5" marker-end="url(#l4-1-arrRed)" />
-                  <rect x="744" y="132" width="62" height="22" rx="6" fill="#FEF2F2" stroke="#FECACA" stroke-width="1" />
-                  <text x="775" y="147" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="800" fill="#991B1B">Сбой</text>
+                  <rect x="741" y="131" width="68" height="24" rx="6" fill="#FEF2F2" stroke="#FECACA" stroke-width="1" />
+                  <text x="775" y="147" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="800" fill="#991B1B">Сбой</text>
                 </svg>
               </div>
 
-              <div class="grid-2" style="flex:1;">
-                <div class="cmp-card bad">
-                  <div class="cmp-head">✗ Без BEGIN (Autocommit)</div>
-                  <div class="cmp-body" style="gap:8px; padding:12px 14px;">
-                    <div class="code-card" style="box-shadow:none;">
-<pre class="code-pre compact" data-lang="sql">UPDATE wallets SET balance = balance - 300 WHERE owner = 'Алиса';
--- Тут обрыв сети или пропал свет!
-UPDATE wallets SET balance = balance + 300 WHERE owner = 'Боб';</pre>
-                    </div>
-                    <p style="font-size:14px;">Первый шаг уже сохранился навсегда — <strong>300 монет испарились</strong>.</p>
-                  </div>
-                </div>
-
-                <div class="cmp-card good fragment">
-                  <div class="cmp-head">✓ Внутри транзакции (BEGIN ... COMMIT)</div>
-                  <div class="cmp-body" style="gap:8px; padding:12px 14px;">
-                    <div class="code-card" style="box-shadow:none;">
-<pre class="code-pre compact" data-lang="sql">BEGIN;
-UPDATE wallets SET balance = balance - 300 WHERE owner = 'Алиса';
-UPDATE wallets SET balance = balance + 300 WHERE owner = 'Боб';
-COMMIT;</pre>
-                    </div>
-                    <p style="font-size:14px;">При любом сбое до <code class="inline">COMMIT</code> база сама откатит списание у Алисы.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div class="callout fragment" style="padding:10px 15px;">
+              <div class="callout fragment">
                 <span class="callout-icon">📝</span>
                 <div><strong>Аналогия:</strong> транзакция — как редактирование реферата. Пока правишь (<code class="inline">BEGIN</code>), файл на диске цел. «Сохранить» = <code class="inline">COMMIT</code>, «Закрыть без сохранения» = <code class="inline">ROLLBACK</code>.</div>
               </div>
             </div>
             <template class="slide-notes">
               <p><strong>История для разогрева:</strong> вы с другом меняетесь в онлайн-игре — отдаёшь ему 300 золотых монет. Сервер успел списать их у тебя, и в следующую миллисекунду выключили свет. Без транзакции золото пропало навсегда!</p>
-              <p>Подчеркните, что по умолчанию PostgreSQL работает в режиме <strong>Autocommit</strong>: каждый одиночный <code>INSERT</code> / <code>UPDATE</code> / <code>DELETE</code> автоматически оборачивается в мини-транзакцию и сразу фиксируется на диск.</p>
+              <p>Нажмите <code>Space</code> для аналогии с рефератом: пока транзакция открыта, изменения не видны остальным и при сбое полностью отменяются.</p>
             </template>
           </section>
 
-          <!-- СЛАЙД 03: ПЕСОЧНИЦА И ПЕРВЫЙ ПЕРЕВОД (ПРИМЕРЫ 1 И 2) -->
+          <!-- СЛАЙД 02Б: AUTOCOMMIT VS BEGIN -->
           <section class="slide">
             <div class="slide-head">
               <div>
-                <div class="slide-kicker">02 · Практика BEGIN и COMMIT</div>
-                <h2 class="slide-title">Игровая песочница и неделимый перевод 300 монет</h2>
+                <div class="slide-kicker">01 · Autocommit vs BEGIN</div>
+                <h2 class="slide-title">Без транзакции vs внутри <code class="inline">BEGIN ... COMMIT</code></h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <p style="font-size:16.5px;">По умолчанию PostgreSQL работает в режиме <strong>Autocommit</strong> — каждая отдельная команда сразу фиксируется на диске:</p>
+
+              <div style="display:flex; flex-direction:column; gap:14px; flex:1;">
+                <div class="cmp-card bad">
+                  <div class="cmp-head">✗ Без BEGIN (Autocommit)</div>
+                  <div class="cmp-body">
+                    <div class="code-card" style="box-shadow:none;">
+<pre class="code-pre compact" data-lang="sql">UPDATE wallets SET balance = balance - 300 WHERE owner = 'Алиса';
+-- Тут обрыв сети или пропал свет!
+UPDATE wallets SET balance = balance + 300 WHERE owner = 'Боб';</pre>
+                    </div>
+                    <p>Первый шаг уже сохранился навсегда — <strong>300 монет испарились</strong>.</p>
+                  </div>
+                </div>
+
+                <div class="cmp-card good fragment">
+                  <div class="cmp-head">✓ Внутри транзакции (BEGIN ... COMMIT)</div>
+                  <div class="cmp-body">
+                    <div class="code-card" style="box-shadow:none;">
+<pre class="code-pre compact" data-lang="sql">BEGIN;
+UPDATE wallets SET balance = balance - 300 WHERE owner = 'Алиса';
+UPDATE wallets SET balance = balance + 300 WHERE owner = 'Боб';
+COMMIT;</pre>
+                    </div>
+                    <p>При любом сбое до <code class="inline">COMMIT</code> база сама откатит списание у Алисы.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p>Подчеркните, что по умолчанию PostgreSQL работает в режиме <strong>Autocommit</strong>: каждый одиночный <code>INSERT</code> / <code>UPDATE</code> / <code>DELETE</code> автоматически оборачивается в мини-транзакцию и сразу фиксируется на диск.</p>
+              <p>Как только мы открыли <code>BEGIN;</code>, все команды внутри становятся неделимым пакетом: либо выполнятся обе, либо ни одной.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 03А: ПЕСОЧНИЦА · ШАГ 1 ИЗ 3 (DDL) -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker">02 · Практика BEGIN и COMMIT · Шаг 1 из 3</div>
+                <h2 class="slide-title">Создаём 3 таблицы игровой песочницы</h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
               <div class="grid-60-40" style="flex:1;">
                 <div style="display:flex; flex-direction:column; gap:12px;">
-                  <div class="code-card" data-tab-group="l4-1-tx">
+                  <div class="code-card">
                     <div class="code-head">
                       <div class="code-head-left">
                         <span class="lang-pill sql">SQL</span>
-                        <div class="code-tabs">
-                          <button class="code-tab active" type="button" data-tab="t1">1. Таблицы (DDL)</button>
-                          <button class="code-tab" type="button" data-tab="t2">2. Данные (INSERT)</button>
-                          <button class="code-tab" type="button" data-tab="t3">3. Перевод (Пример 2)</button>
-                        </div>
+                        <span class="code-title">Пример 1 · Таблицы wallets, transfer_log, shop_items</span>
                       </div>
                       <button class="copy-code-btn" type="button">Копировать</button>
                     </div>
-
-                    <div class="tab-pane active" data-pane="t1">
 <pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS transfer_log, wallets, shop_items;
 
 CREATE TABLE wallets (
@@ -203,9 +217,46 @@ CREATE TABLE shop_items (
     price NUMERIC(10, 2) NOT NULL CHECK (price &gt; 0),
     stock INT NOT NULL CHECK (stock &gt;= 0)
 );</pre>
-                    </div>
+                  </div>
+                </div>
 
-                    <div class="tab-pane" data-pane="t2">
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                  <div class="callout tip">
+                    <span class="callout-icon">🛡️</span>
+                    <div>Ограничения <code class="inline">CHECK (balance &gt;= 0)</code> и <code class="inline">CHECK (stock &gt;= 0)</code> запретят уйти в минус и помогут проверить атомарность.</div>
+                  </div>
+
+                  <div class="callout">
+                    <span class="callout-icon">💻</span>
+                    <div><strong>Вход в песочницу:</strong><br /><code class="inline">docker compose exec -it pg_primary psql -U student -d learning_db</code></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Шаг 1 из 3:</strong> создаём 3 компактные таблицы в <code>learning_db</code>: кошельки игроков (<code>wallets</code>), журнал переводов (<code>transfer_log</code>) и инвентарь магазина (<code>shop_items</code>).</p>
+              <p>Обратите внимание на строгие <code>CHECK</code>-ограничения: чуть позже они помогут нам спровоцировать контролируемые ошибки и проверить откат транзакций.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 03Б: ПЕСОЧНИЦА · ШАГ 2 ИЗ 3 (INSERT) -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker">02 · Практика BEGIN и COMMIT · Шаг 2 из 3</div>
+                <h2 class="slide-title">Наполняем песочницу стартовыми данными</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="code-card">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <span class="code-title">Стартовые балансы и товары</span>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 <pre class="code-pre compact" data-lang="sql">INSERT INTO wallets (owner, balance) VALUES
     ('Алиса', 1000.00),
     ('Боб',    500.00),
@@ -217,9 +268,42 @@ INSERT INTO shop_items (title, price, stock) VALUES
     ('Щит новичка',  300.00, 1);
 
 SELECT id, owner, balance FROM wallets ORDER BY id;</pre>
-                    </div>
+              </div>
 
-                    <div class="tab-pane" data-pane="t3">
+              <div class="console-card fragment">
+                <div class="console-head">Ответ PostgreSQL · Стартовые кошельки</div>
+<pre class="console-pre"> id | owner | balance
+----+-------+---------
+  1 | Алиса | 1000.00
+  2 | Боб   |  500.00
+  3 | Чарли |  200.00</pre>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Шаг 2 из 3:</strong> наполняем таблицы начальными значениями. Запомните суммарный баланс игроков: 1000 + 500 + 200 = <strong>1700 монет</strong>.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 03В: ПЕСОЧНИЦА · ШАГ 3 ИЗ 3 (ПЕРЕВОД) -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker">02 · Практика BEGIN и COMMIT · Шаг 3 из 3</div>
+                <h2 class="slide-title">Пример 2: неделимый перевод 300 монет</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="grid-60-40" style="flex:1;">
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  <div class="code-card">
+                    <div class="code-head">
+                      <div class="code-head-left">
+                        <span class="lang-pill sql">SQL</span>
+                        <span class="code-title">Перевод от Алисы к Бобу + запись в журнал</span>
+                      </div>
+                      <button class="copy-code-btn" type="button">Копировать</button>
+                    </div>
 <pre class="code-pre compact" data-lang="sql">BEGIN;
 
 UPDATE wallets SET balance = balance - 300.00 WHERE owner = 'Алиса';
@@ -231,39 +315,16 @@ VALUES ('Алиса', 'Боб', 300.00);
 COMMIT;
 
 SELECT owner, balance FROM wallets ORDER BY id;</pre>
-                    </div>
                   </div>
 
-                  <div class="fragment tab-sync-output" data-tab-group="l4-1-tx">
-                    <div class="tab-pane active" data-pane="t1">
-                      <div class="callout tip">
-                        <span class="callout-icon">🛡️</span>
-                        <div>Ограничения <code class="inline">CHECK (balance &gt;= 0)</code> и <code class="inline">CHECK (stock &gt;= 0)</code> запретят уйти в минус и помогут проверить атомарность.</div>
-                      </div>
-                    </div>
-
-                    <div class="tab-pane" data-pane="t2">
-                      <div class="console-card">
-                        <div class="console-head">Ответ PostgreSQL · Стартовые кошельки</div>
-<pre class="console-pre"> id | owner | balance
-----+-------+---------
-  1 | Алиса | 1000.00
-  2 | Боб   |  500.00
-  3 | Чарли |  200.00</pre>
-                      </div>
-                    </div>
-
-                    <div class="tab-pane" data-pane="t3">
-                      <div class="console-card">
-                        <div class="console-head">Ответ PostgreSQL · Все 3 шага зафиксированы разом</div>
+                  <div class="console-card fragment">
+                    <div class="console-head">Ответ PostgreSQL · Все 3 шага зафиксированы разом</div>
 <pre class="console-pre">BEGIN / UPDATE 1 / UPDATE 1 / INSERT 0 1 / COMMIT
  owner | balance
 -------+---------
  Алиса |  700.00
  Боб   |  800.00
  Чарли |  200.00</pre>
-                      </div>
-                    </div>
                   </div>
                 </div>
 
@@ -297,104 +358,123 @@ SELECT owner, balance FROM wallets ORDER BY id;</pre>
                     </table>
                   </div>
 
-                  <div class="callout">
-                    <span class="callout-icon">💻</span>
-                    <div><strong>Вход в песочницу:</strong><br /><code class="inline">docker compose exec -it pg_primary psql -U student -d learning_db</code></div>
+                  <div class="callout tip fragment">
+                    <span class="callout-icon">⚖️</span>
+                    <div><strong>Баланс сошёлся:</strong> в сумме у игроков было 1700.00 монет, и после <code class="inline">COMMIT</code> осталось ровно 1700.00.</div>
                   </div>
                 </div>
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Пошаговый запуск:</strong> на вкладке 1 создаём 3 компактные таблицы в <code>learning_db</code>, на вкладке 2 наполняем стартовыми данными, на вкладке 3 выполняем неделимый перевод 300 монет от Алисы к Бобу с записью в журнал.</p>
+              <p><strong>Шаг 3 из 3:</strong> выполняем неделимый перевод 300 монет от Алисы к Бобу с обязательной записью в журнал <code>transfer_log</code>.</p>
               <p>Обратите внимание на таблицу справа: в сумме у всех игроков было 1700 монет, и после <code>COMMIT</code> осталось ровно 1700 монет.</p>
             </template>
           </section>
 
-          <!-- СЛАЙД 04: ОШИБКА ВНУТРИ ТРАНЗАКЦИИ (ABORTED) И IDLE IN TRANSACTION -->
+          <!-- СЛАЙД 04А: ОШИБКА ВНУТРИ ТРАНЗАКЦИИ (ABORTED) -->
           <section class="slide">
             <div class="slide-head">
               <div>
-                <div class="slide-kicker danger">02 · Аварийный режим и гигиена</div>
-                <h2 class="slide-title">Режим <code class="inline">aborted</code> и антипаттерн «зависшей» транзакции</h2>
+                <div class="slide-kicker danger">02 · Аварийный режим aborted</div>
+                <h2 class="slide-title">Ошибка внутри транзакции: режим <code class="inline">aborted</code></h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="grid-55-45" style="flex:1;">
-                <div style="min-width:0; display:flex; flex-direction:column; gap:12px;">
-                  <div class="code-card" data-tab-group="l4-1-abort">
-                    <div class="code-head">
-                      <div class="code-head-left">
-                        <span class="lang-pill sql">SQL</span>
-                        <div class="code-tabs">
-                          <button class="code-tab active" type="button" data-tab="a1">1. Сбой CHECK (Пример 3)</button>
-                          <button class="code-tab" type="button" data-tab="a2">2. SELECT + выход</button>
-                        </div>
-                      </div>
-                      <button class="copy-code-btn" type="button">Копировать</button>
+              <div class="code-card" data-tab-group="l4-1-abort">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <div class="code-tabs">
+                      <button class="code-tab active" type="button" data-tab="a1">1. Сбой CHECK (Пример 3)</button>
+                      <button class="code-tab" type="button" data-tab="a2">2. SELECT + выход</button>
                     </div>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 
-                    <div class="tab-pane active" data-pane="a1">
-<pre class="code-pre" data-lang="sql">BEGIN;
+                <div class="tab-pane active" data-pane="a1">
+<pre class="code-pre compact" data-lang="sql">BEGIN;
 
 -- Пытаемся списать 5000 у Алисы (700 - 5000 = -4300)
 UPDATE wallets
 SET balance = balance - 5000.00
 WHERE owner = 'Алиса';</pre>
-                    </div>
+                </div>
 
-                    <div class="tab-pane" data-pane="a2">
-<pre class="code-pre" data-lang="sql">-- Любой запрос в сломанной транзакции будет отклонён:
+                <div class="tab-pane" data-pane="a2">
+<pre class="code-pre compact" data-lang="sql">-- Любой запрос в сломанной транзакции будет отклонён:
 SELECT * FROM wallets;
 
 -- Единственный честный выход из режима aborted:
 ROLLBACK;</pre>
-                    </div>
-                  </div>
+                </div>
+              </div>
 
-                  <div class="fragment tab-sync-output" data-tab-group="l4-1-abort">
-                    <div class="tab-pane active" data-pane="a1">
-                      <div class="console-card error">
-                        <div class="console-head">Ошибка PostgreSQL · Транзакция перешла в aborted</div>
+              <div class="tab-sync-output" data-tab-group="l4-1-abort">
+                <div class="tab-pane active" data-pane="a1">
+                  <div class="fragment">
+                    <div class="console-card error">
+                      <div class="console-head">Ошибка PostgreSQL · Транзакция перешла в aborted</div>
 <pre class="console-pre" style="white-space:pre-wrap;">ERROR:  new row for relation "wallets" violates check constraint "wallets_balance_check"
 DETAIL:  Failing row contains (1, Алиса, -4300.00).</pre>
-                      </div>
                     </div>
-
-                    <div class="tab-pane" data-pane="a2">
-                      <div class="console-card error">
-                        <div class="console-head">Ошибка PostgreSQL · Блокировка команд до ROLLBACK</div>
-<pre class="console-pre" style="white-space:pre-wrap;">ERROR:  current transaction is aborted, commands ignored until end of transaction block
-
--- После ROLLBACK; -&gt; ROLLBACK (сессия снова здорова)</pre>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="callout warn" style="padding:10px 14px; font-size:13.8px;">
-                    <span class="callout-icon">👀</span>
-                    <div><strong>Подсказка <code class="inline">psql</code>:</strong> <code class="inline">learning_db=#</code> (обычный) → <code class="inline">learning_db=*#</code> (открыт <code class="inline">BEGIN</code>) → <code class="inline">learning_db=!#</code> (сломан, ждёт <code class="inline">ROLLBACK</code>).</div>
                   </div>
                 </div>
 
-                <div style="min-width:0; display:flex; flex-direction:column; gap:12px;">
-                  <div class="cmp-card bad" style="flex:1;">
-                    <div class="cmp-head">✗ «Зависшая» транзакция</div>
-                    <div class="cmp-body" style="gap:7px; padding:11px 14px;">
-                      <div class="code-card" style="box-shadow:none;">
+                <div class="tab-pane" data-pane="a2">
+                  <div class="fragment">
+                    <div class="console-card error">
+                      <div class="console-head">Ошибка PostgreSQL · Блокировка команд до ROLLBACK</div>
+<pre class="console-pre" style="white-space:pre-wrap;">ERROR:  current transaction is aborted, commands ignored until end of transaction block
+
+-- После ROLLBACK; -&gt; ROLLBACK (сессия снова здорова)</pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="callout warn">
+                <span class="callout-icon">👀</span>
+                <div><strong>Подсказка <code class="inline">psql</code>:</strong> <code class="inline">learning_db=#</code> (обычный) → <code class="inline">learning_db=*#</code> (открыт <code class="inline">BEGIN</code>) → <code class="inline">learning_db=!#</code> (сломан, ждёт <code class="inline">ROLLBACK</code>).</div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Аналогия строгого судьи на экзамене:</strong> если внутри транзакции произошла ошибка, PostgreSQL перечёркивает весь лист (статус <code>aborted</code>) и игнорирует даже безобидный <code>SELECT</code>, пока ты не закроешь блок через <code>ROLLBACK</code> (кстати, <code>COMMIT</code> в этом состоянии тоже выполнит откат).</p>
+              <p>Обязательно покажите, как меняется приглашение <code>psql</code>: <code>=#</code> → <code>=*#</code> → <code>=!#</code> — это мгновенно экономит часы отладки новичкам.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 04Б: АНТИПАТТЕРН «ЗАВИСШЕЙ» ТРАНЗАКЦИИ -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker danger">02 · Гигиена транзакций</div>
+                <h2 class="slide-title">Антипаттерн «зависшей» транзакции (<code class="inline">idle in transaction</code>)</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <p style="font-size:16.5px;">Открытый <code class="inline">BEGIN</code> без завершения удерживает блокировки строк и мешает уборке памяти:</p>
+
+              <div class="grid-2" style="flex:1;">
+                <div class="cmp-card bad">
+                  <div class="cmp-head">✗ «Зависшая» транзакция</div>
+                  <div class="cmp-body">
+                    <div class="code-card" style="box-shadow:none;">
 <pre class="code-pre compact" data-lang="sql">BEGIN;
 UPDATE wallets SET balance = balance - 100
 WHERE owner = 'Алиса';
 -- Ждём API 15 сек или клик пользователя...</pre>
-                      </div>
-                      <p style="font-size:13.8px;">Статус <code class="inline">idle in transaction</code> держит блокировки строк и мешает уборщику памяти. 100 таких юзеров положат сайт!</p>
                     </div>
+                    <p>Статус <code class="inline">idle in transaction</code> держит блокировки строк и мешает уборщику памяти. 100 таких юзеров положат сайт!</p>
                   </div>
+                </div>
 
-                  <div class="cmp-card good" style="flex:1;">
-                    <div class="cmp-head">✓ Короткая транзакция</div>
-                    <div class="cmp-body" style="gap:7px; padding:11px 14px;">
-                      <div class="code-card" style="box-shadow:none;">
+                <div class="cmp-card good fragment">
+                  <div class="cmp-head">✓ Короткая транзакция</div>
+                  <div class="cmp-body">
+                    <div class="code-card" style="box-shadow:none;">
 <pre class="code-pre compact" data-lang="sql">-- Расчёты и запросы к API — ДО BEGIN!
 BEGIN;
 UPDATE wallets SET balance = balance - 100
@@ -402,16 +482,15 @@ UPDATE wallets SET balance = balance - 100
 UPDATE wallets SET balance = balance + 100
   WHERE owner = 'Боб';
 COMMIT;</pre>
-                      </div>
-                      <p style="font-size:13.8px;">Золотое правило: транзакция должна длиться <strong>миллисекунды</strong>, а не секунды.</p>
                     </div>
+                    <p>Золотое правило: транзакция должна длиться <strong>миллисекунды</strong>, а не секунды.</p>
                   </div>
                 </div>
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Аналогия строгого судьи на экзамене:</strong> если внутри транзакции произошла ошибка, PostgreSQL перечёркивает весь лист (статус <code>aborted</code>) и игнорирует даже безобидный <code>SELECT</code>, пока ты не закроешь блок через <code>ROLLBACK</code> (кстати, <code>COMMIT</code> в этом состоянии тоже выполнит откат).</p>
-              <p>Обязательно покажите, как меняется приглашение <code>psql</code>: <code>=#</code> → <code>=*#</code> → <code>=!#</code> — это мгновенно экономит часы отладки новичкам.</p>
+              <p><strong>Важное правило продакшена:</strong> никогда не открывайте транзакцию до сетевых вызовов, отправки писем или ожидания ответа пользователя.</p>
+              <p>Сделайте все расчёты заранее в коде приложения, а <code>BEGIN ... COMMIT</code> держите максимально коротким.</p>
             </template>
           </section>
 
@@ -593,7 +672,7 @@ SELECT owner, balance FROM wallets WHERE owner = 'Чарли';</pre>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <p style="font-size:15.5px;">У Боба <strong>800.00</strong> монет — на 2 «Щита новичка» по 300 денег хватает, но на складе остался всего <strong>1 щит</strong>:</p>
+              <p style="font-size:16.5px;">У Боба <strong>800.00</strong> монет — на 2 «Щита новичка» по 300 денег хватает, но на складе остался всего <strong>1 щит</strong>:</p>
 
               <div class="code-card" data-tab-group="l4-1-acid">
                 <div class="code-head">
@@ -625,26 +704,30 @@ SELECT title, stock FROM shop_items WHERE title = 'Щит новичка';</pre>
                 </div>
               </div>
 
-              <div class="fragment tab-sync-output" data-tab-group="l4-1-acid" style="display:flex; flex-direction:column; gap:12px;">
+              <div class="tab-sync-output" data-tab-group="l4-1-acid">
                 <div class="tab-pane active" data-pane="p1">
-                  <div class="console-card error">
-                    <div class="console-head">Ошибка PostgreSQL · Сработала Consistency (CHECK stock &gt;= 0)</div>
+                  <div class="fragment">
+                    <div class="console-card error">
+                      <div class="console-head">Ошибка PostgreSQL · Сработала Consistency (CHECK stock &gt;= 0)</div>
 <pre class="console-pre">ERROR:  new row for relation "shop_items" violates check constraint "shop_items_stock_check"
 DETAIL:  Failing row contains (3, Щит новичка, 300.00, -1).</pre>
+                    </div>
                   </div>
                 </div>
 
                 <div class="tab-pane" data-pane="p2">
-                  <div class="console-card">
-                    <div class="console-head">Ответ PostgreSQL · Сработала Atomicity (деньги Боба возвращены)</div>
+                  <div class="fragment" style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="console-card">
+                      <div class="console-head">Ответ PostgreSQL · Сработала Atomicity (деньги Боба возвращены)</div>
 <pre class="console-pre">ROLLBACK
  owner | balance       title    | stock
 -------+---------    -----------+-------
  Боб   |  800.00     Щит новичка |     1</pre>
-                  </div>
-                  <div class="callout tip">
-                    <span class="callout-icon">🛡️</span>
-                    <div><strong>Двойная защита:</strong> <strong>Consistency</strong> поймала попытку продать несуществующий щит, а <strong>Atomicity</strong> целиком отменила списание 600 монет у Боба.</div>
+                    </div>
+                    <div class="callout tip">
+                      <span class="callout-icon">🛡️</span>
+                      <div><strong>Двойная защита:</strong> <strong>Consistency</strong> поймала попытку продать несуществующий щит, а <strong>Atomicity</strong> целиком отменила списание 600 монет у Боба.</div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -665,7 +748,7 @@ DETAIL:  Failing row contains (3, Щит новичка, 300.00, -1).</pre>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <p style="font-size:15.5px;">Когда сотни пользователей одновременно читают и меняют одни и те же строки, возникают 4 классических бага:</p>
+              <p style="font-size:16.5px;">Когда сотни пользователей одновременно читают и меняют одни и те же строки, возникают 4 классических бага:</p>
 
               <div class="tbl-wrap" style="flex:1;">
                 <table class="data-tbl">
@@ -717,97 +800,116 @@ DETAIL:  Failing row contains (3, Щит новичка, 300.00, -1).</pre>
             </template>
           </section>
 
-          <!-- СЛАЙД 10: ЭКСПЕРИМЕНТ 1 — NON-REPEATABLE READ (SVG + КОД) -->
+          <!-- СЛАЙД 10А: ЭКСПЕРИМЕНТ 1 — СХЕМА NON-REPEATABLE READ -->
           <section class="slide">
             <div class="slide-head">
               <div>
-                <div class="slide-kicker">04 · Эксперимент 1 в двух окнах psql</div>
-                <h2 class="slide-title">Ловим <code class="inline">Non-Repeatable Read</code> вживую</h2>
+                <div class="slide-kicker">04 · Эксперимент 1 · Схема гонки</div>
+                <h2 class="slide-title">Как возникает <code class="inline">Non-Repeatable Read</code> в двух окнах</h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="grid-45-55" style="flex:1;">
-                <div class="svg-card">
-                  <svg viewBox="0 0 510 385" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Диаграмма последовательности Non-Repeatable Read между Терминалом 1, PostgreSQL и Терминалом 2">
-                    <defs>
-                      <marker id="l4-1-seqIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4338CA" />
-                      </marker>
-                      <marker id="l4-1-seqAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706" />
-                      </marker>
-                      <marker id="l4-1-seqRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626" />
-                      </marker>
-                    </defs>
+              <div class="svg-card" style="flex:1; display:flex; align-items:center;">
+                <svg viewBox="0 0 820 350" style="max-height:375px; width:auto; max-width:100%;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Диаграмма последовательности Non-Repeatable Read между Терминалом 1, PostgreSQL и Терминалом 2">
+                  <defs>
+                    <marker id="l4-1-seqIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4338CA" />
+                    </marker>
+                    <marker id="l4-1-seqAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706" />
+                    </marker>
+                    <marker id="l4-1-seqRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626" />
+                    </marker>
+                  </defs>
 
-                    <!-- Участники -->
-                    <rect x="12" y="10" width="136" height="44" rx="10" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.8" />
-                    <text x="80" y="30" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="800" fill="#4338CA">Терминал 1</text>
-                    <text x="80" y="46" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#3730A3">(Покупатель)</text>
+                  <!-- Участники -->
+                  <rect x="24" y="10" width="192" height="50" rx="12" fill="#EEF2FF" stroke="#4338CA" stroke-width="2" />
+                  <text x="120" y="32" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="800" fill="#4338CA">Терминал 1</text>
+                  <text x="120" y="50" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#3730A3">(Покупатель)</text>
 
-                    <rect x="187" y="10" width="136" height="44" rx="10" fill="#F4F2EC" stroke="#18181B" stroke-width="1.8" />
-                    <text x="255" y="37" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="800" fill="#18181B">PostgreSQL</text>
+                  <rect x="314" y="10" width="192" height="50" rx="12" fill="#F4F2EC" stroke="#18181B" stroke-width="2" />
+                  <text x="410" y="40" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="800" fill="#18181B">PostgreSQL</text>
 
-                    <rect x="362" y="10" width="136" height="44" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
-                    <text x="430" y="30" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="800" fill="#92400E">Терминал 2</text>
-                    <text x="430" y="46" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#B45309">(Админ)</text>
+                  <rect x="604" y="10" width="192" height="50" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2" />
+                  <text x="700" y="32" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="800" fill="#92400E">Терминал 2</text>
+                  <text x="700" y="50" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#B45309">(Админ)</text>
 
-                    <!-- Линии жизни -->
-                    <line x1="80" y1="54" x2="80" y2="372" stroke="#C7D2FE" stroke-width="2" stroke-dasharray="5 4" />
-                    <line x1="255" y1="54" x2="255" y2="372" stroke="#D4D4D8" stroke-width="2" stroke-dasharray="5 4" />
-                    <line x1="430" y1="54" x2="430" y2="372" stroke="#FDE68A" stroke-width="2" stroke-dasharray="5 4" />
+                  <!-- Линии жизни -->
+                  <line x1="120" y1="60" x2="120" y2="338" stroke="#C7D2FE" stroke-width="2.2" stroke-dasharray="5 4" />
+                  <line x1="410" y1="60" x2="410" y2="338" stroke="#D4D4D8" stroke-width="2.2" stroke-dasharray="5 4" />
+                  <line x1="700" y1="60" x2="700" y2="338" stroke="#FDE68A" stroke-width="2.2" stroke-dasharray="5 4" />
 
-                    <!-- Шаг 1: Т1 BEGIN + SELECT -> 600 -->
-                    <line x1="80" y1="92" x2="249" y2="92" stroke="#4338CA" stroke-width="2" marker-end="url(#l4-1-seqIndigo)" />
-                    <text x="167" y="84" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#4338CA">BEGIN; SELECT price</text>
+                  <!-- Шаг 1: Т1 BEGIN + SELECT -> 600 -->
+                  <line x1="120" y1="92" x2="404" y2="92" stroke="#4338CA" stroke-width="2.2" marker-end="url(#l4-1-seqIndigo)" />
+                  <text x="265" y="82" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#4338CA">BEGIN; SELECT price</text>
 
-                    <line x1="255" y1="128" x2="86" y2="128" stroke="#4338CA" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#l4-1-seqIndigo)" />
-                    <rect x="116" y="108" width="102" height="22" rx="6" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1" />
-                    <text x="167" y="123" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="800" fill="#4338CA">→ 600.00</text>
+                  <line x1="410" y1="128" x2="126" y2="128" stroke="#4338CA" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#l4-1-seqIndigo)" />
+                  <rect x="195" y="106" width="140" height="26" rx="7" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.2" />
+                  <text x="265" y="123" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="800" fill="#4338CA">→ 600.00</text>
 
-                    <!-- Шаг 2: Т2 BEGIN + UPDATE 900 + COMMIT -->
-                    <line x1="430" y1="176" x2="261" y2="176" stroke="#D97706" stroke-width="2" marker-end="url(#l4-1-seqAmber)" />
-                    <text x="345" y="168" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#92400E">BEGIN; UPDATE = 900</text>
+                  <!-- Шаг 2: Т2 BEGIN + UPDATE 900 + COMMIT -->
+                  <line x1="700" y1="170" x2="416" y2="170" stroke="#D97706" stroke-width="2.2" marker-end="url(#l4-1-seqAmber)" />
+                  <text x="555" y="160" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#92400E">BEGIN; UPDATE = 900</text>
 
-                    <line x1="430" y1="216" x2="261" y2="216" stroke="#D97706" stroke-width="2.2" marker-end="url(#l4-1-seqAmber)" />
-                    <rect x="304" y="196" width="84" height="22" rx="6" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1" />
-                    <text x="346" y="211" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="800" fill="#B45309">COMMIT ✓</text>
+                  <line x1="700" y1="210" x2="416" y2="210" stroke="#D97706" stroke-width="2.4" marker-end="url(#l4-1-seqAmber)" />
+                  <rect x="495" y="188" width="120" height="26" rx="7" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.2" />
+                  <text x="555" y="205" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="800" fill="#B45309">COMMIT ✓</text>
 
-                    <!-- Шаг 3: Т1 повторный SELECT -> 900! -->
-                    <line x1="80" y1="268" x2="249" y2="268" stroke="#DC2626" stroke-width="2" marker-end="url(#l4-1-seqRed)" />
-                    <text x="167" y="260" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#DC2626">Тот же SELECT price</text>
+                  <!-- Шаг 3: Т1 повторный SELECT -> 900! -->
+                  <line x1="120" y1="254" x2="404" y2="254" stroke="#DC2626" stroke-width="2.2" marker-end="url(#l4-1-seqRed)" />
+                  <text x="265" y="244" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#DC2626">Тот же SELECT price</text>
 
-                    <line x1="255" y1="308" x2="86" y2="308" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#l4-1-seqRed)" />
-                    <rect x="92" y="286" width="150" height="24" rx="6" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2" />
-                    <text x="167" y="302" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="800" fill="#DC2626">→ 900.00 (баг!)</text>
+                  <line x1="410" y1="292" x2="126" y2="292" stroke="#DC2626" stroke-width="2.4" stroke-dasharray="4 3" marker-end="url(#l4-1-seqRed)" />
+                  <rect x="165" y="268" width="200" height="28" rx="7" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2" />
+                  <text x="265" y="287" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="800" fill="#DC2626">→ 900.00 (баг!)</text>
 
-                    <line x1="80" y1="350" x2="249" y2="350" stroke="#71717A" stroke-width="1.8" marker-end="url(#l4-1-seqIndigo)" />
-                    <text x="167" y="343" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#52525B">COMMIT</text>
-                  </svg>
-                </div>
+                  <line x1="120" y1="328" x2="404" y2="328" stroke="#71717A" stroke-width="2" marker-end="url(#l4-1-seqIndigo)" />
+                  <text x="265" y="319" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#52525B">COMMIT</text>
+                </svg>
+              </div>
 
-                <div style="display:flex; flex-direction:column; gap:10px;">
-                  <div class="code-card">
-                    <div class="code-head">
-                      <div class="code-head-left">
-                        <span class="lang-pill bash">BASH</span>
-                        <span class="code-title">Открой 2 окна терминала и подключись в обоих</span>
-                      </div>
-                      <button class="copy-code-btn" type="button">Копировать</button>
-                    </div>
-<pre class="code-pre compact" data-lang="bash">docker compose exec -it pg_primary psql -U student -d learning_db</pre>
+              <div class="callout fragment">
+                <span class="callout-icon">👀</span>
+                <div>Пока Т2 не выполнил <code class="inline">COMMIT</code>, Терминал 1 видел <code class="inline">600.00</code> (<strong>Dirty Read</strong> невозможен). Но сразу после <code class="inline">COMMIT</code> повторный <code class="inline">SELECT</code> внутри той же транзакции Т1 вернул <code class="inline">900.00</code>!</div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Разбор схемы:</strong> проследите шаги сверху вниз. Важно отметить два факта: до <code>COMMIT</code> Т2 покупатель видел старые <code>600.00</code> и не зависал, а после <code>COMMIT</code> увидел <code>900.00</code>.</p>
+              <p>На следующем слайде воспроизведём этот эксперимент в двух окнах <code>psql</code>.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 10Б: ЭКСПЕРИМЕНТ 1 — ПРАКТИКА В PSQL -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker">04 · Эксперимент 1 · Практика в psql</div>
+                <h2 class="slide-title">Воспроизводим <code class="inline">Non-Repeatable Read</code> (Пример 6)</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="code-card">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill bash">BASH</span>
+                    <span class="code-title">Открой 2 окна терминала и подключись в обоих</span>
                   </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
+<pre class="code-pre compact" data-lang="bash">docker compose exec -it pg_primary psql -U student -d learning_db</pre>
+              </div>
 
-                  <div class="code-card">
-                    <div class="code-head">
-                      <div class="code-head-left">
-                        <span class="lang-pill sql">SQL</span>
-                        <span class="code-title">Пример 6 · Выполняй шаги строго по порядку</span>
-                      </div>
-                      <button class="copy-code-btn" type="button">Копировать</button>
-                    </div>
+              <div class="code-card">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <span class="code-title">Пример 6 · Выполняй шаги строго по порядку</span>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 <pre class="code-pre compact" data-lang="sql">-- [ШАГ 1 · Т1] Смотрим цену (600.00) и НЕ коммитим!
 BEGIN;
 SELECT title, price FROM shop_items WHERE title = 'Алмазный меч';
@@ -820,14 +922,12 @@ COMMIT;
 -- [ШАГ 3 · Т1] Повторный SELECT в ТОЙ ЖЕ транзакции -&gt; 900.00!
 SELECT title, price FROM shop_items WHERE title = 'Алмазный меч';
 COMMIT;</pre>
-                  </div>
+              </div>
 
-                  <div class="console-card fragment">
-                    <div class="console-head">Наблюдение в Терминале 1</div>
-<pre class="console-pre" style="font-size:12px; line-height:1.35;">До COMMIT Т2:  Алмазный меч | 600.00  (Dirty Read НЕ случился!)
+              <div class="console-card fragment">
+                <div class="console-head">Наблюдение в Терминале 1</div>
+<pre class="console-pre">До COMMIT Т2:  Алмазный меч | 600.00  (Dirty Read НЕ случился!)
 После COMMIT:  Алмазный меч | 900.00  (Поймали Non-Repeatable Read!)</pre>
-                  </div>
-                </div>
               </div>
             </div>
             <template class="slide-notes">
@@ -836,26 +936,70 @@ COMMIT;</pre>
             </template>
           </section>
 
-          <!-- СЛАЙД 11: ЭКСПЕРИМЕНТ 2 — ПОБЕЖДАЕМ LOST UPDATE (ПРИМЕР 7) -->
+          <!-- СЛАЙД 11А: ЭКСПЕРИМЕНТ 2 — РАЗБОР LOST UPDATE -->
           <section class="slide">
             <div class="slide-head">
               <div>
-                <div class="slide-kicker">04 · Эксперимент 2 в двух окнах psql</div>
-                <h2 class="slide-title">Два кассира: побеждаем <code class="inline">Lost Update</code> за 10 секунд</h2>
+                <div class="slide-kicker">04 · Эксперимент 2 · Разбор гонки</div>
+                <h2 class="slide-title">Почему возникает <code class="inline">Lost Update</code> и как его победить</h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="grid-55-45" style="flex:1;">
-                <div style="display:flex; flex-direction:column; gap:11px;">
-                  <div class="code-card">
-                    <div class="code-head">
-                      <div class="code-head-left">
-                        <span class="lang-pill sql">SQL</span>
-                        <span class="code-title">Пример 7 · Два параллельных пополнения (+100 и +200 к 700)</span>
-                      </div>
-                      <button class="copy-code-btn" type="button">Копировать</button>
-                    </div>
+              <p style="font-size:16.5px;">Два кассира одновременно пополняют баланс Алисы (<code class="inline">700.00</code>) на <code class="inline">+100</code> и <code class="inline">+200</code>:</p>
+
+              <div class="grid-2" style="flex:1;">
+                <div class="cmp-card bad">
+                  <div class="cmp-head">✗ Расчёт в коде (Lost Update)</div>
+                  <div class="cmp-body">
+                    <ul class="bullet-list">
+                      <li>Оба кассира прочитали <code class="inline">700</code> в Python/JS.</li>
+                      <li>Т1 отправил <code class="inline">SET balance = 800</code>.</li>
+                      <li>Т2 отправил <code class="inline">SET balance = 900</code> — пополнение Т1 стёрлось!</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="cmp-card good fragment">
+                  <div class="cmp-head">✓ Атомарный UPDATE в SQL</div>
+                  <div class="cmp-body">
+                    <ul class="bullet-list">
+                      <li>Пишем <code class="inline">SET balance = balance + 200</code>.</li>
+                      <li>Postgres блокирует строку: Т2 ждёт <code class="inline">COMMIT</code> Т1, перечитывает <code class="inline">800</code> и честно пишет <code class="inline">1000</code>.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="callout tip fragment">
+                <span class="callout-icon">🔮</span>
+                <div><strong>Спойлер (Урок 4.3):</strong> запретить <em>Non-Repeatable</em> и <em>Phantom Read</em> помогут уровни изоляции (<code class="inline">REPEATABLE READ</code>, <code class="inline">SERIALIZABLE</code>) и явные блокировки строк.</div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Главная ошибка бэкендеров:</strong> прочитать баланс в приложение, прибавить сумму в Python/JS и записать готовое число через <code>SET balance = 900</code>.</p>
+              <p>Всегда выполняйте арифметику на стороне базы (<code>SET balance = balance + 200</code>) — тогда PostgreSQL сам поставит второй запрос в очередь и перечитает свежее значение после <code>COMMIT</code> первого!</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 11Б: ЭКСПЕРИМЕНТ 2 — ПРАКТИКА В PSQL (ПРИМЕР 7) -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker">04 · Эксперимент 2 · Практика в psql</div>
+                <h2 class="slide-title">Пример 7: два параллельных пополнения в двух окнах</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="code-card">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <span class="code-title">Пример 7 · Два параллельных пополнения (+100 и +200 к 700)</span>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 <pre class="code-pre compact" data-lang="sql">UPDATE wallets SET balance = 700.00 WHERE owner = 'Алиса';
 
 -- [ШАГ 1 · Т1] Пополняем на +100 (НЕ коммитим сразу!)
@@ -869,44 +1013,14 @@ UPDATE wallets SET balance = balance + 200.00 WHERE owner = 'Алиса';
 -- [ШАГ 3 · Т1] COMMIT;  -&gt; Т2 «проснётся», возьмёт 800 и добавит +200!
 -- [ШАГ 4 · Т2] COMMIT;
 SELECT owner, balance FROM wallets WHERE owner = 'Алиса';</pre>
-                  </div>
+              </div>
 
-                  <div class="console-card fragment">
-                    <div class="console-head">Ответ PostgreSQL · Ни одной монеты не потеряно!</div>
+              <div class="console-card fragment">
+                <div class="console-head">Ответ PostgreSQL · Ни одной монеты не потеряно!</div>
 <pre class="console-pre"> owner | balance
 -------+---------
  Алиса | 1000.00
 (1 row)</pre>
-                  </div>
-                </div>
-
-                <div style="display:flex; flex-direction:column; gap:11px;">
-                  <div class="cmp-card bad" style="flex:1;">
-                    <div class="cmp-head">✗ Расчёт в коде (Lost Update)</div>
-                    <div class="cmp-body" style="gap:7px; padding:11px 14px;">
-                      <ul class="bullet-list" style="gap:7px;">
-                        <li>Оба кассира прочитали <code class="inline">700</code> в Python/JS.</li>
-                        <li>Т1 отправил <code class="inline">SET balance = 800</code>.</li>
-                        <li>Т2 отправил <code class="inline">SET balance = 900</code> — пополнение Т1 стёрлось!</li>
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div class="cmp-card good" style="flex:1;">
-                    <div class="cmp-head">✓ Атомарный UPDATE в SQL</div>
-                    <div class="cmp-body" style="gap:7px; padding:11px 14px;">
-                      <ul class="bullet-list" style="gap:7px;">
-                        <li>Пишем <code class="inline">SET balance = balance + 200</code>.</li>
-                        <li>Postgres блокирует строку: Т2 ждёт <code class="inline">COMMIT</code> Т1, перечитывает <code class="inline">800</code> и честно пишет <code class="inline">1000</code>.</li>
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div class="callout tip" style="padding:10px 14px; font-size:13.5px;">
-                    <span class="callout-icon">🔮</span>
-                    <div><strong>Спойлер (Урок 4.3):</strong> запретить <em>Non-Repeatable</em> и <em>Phantom Read</em> помогут уровни изоляции (<code class="inline">REPEATABLE READ</code>, <code class="inline">SERIALIZABLE</code>) и явные блокировки строк.</div>
-                  </div>
-                </div>
               </div>
             </div>
             <template class="slide-notes">
@@ -1031,7 +1145,6 @@ ON CONFLICT (owner) DO UPDATE SET balance = 400.00;
 INSERT INTO shop_items (title, price, stock) VALUES
     ('Зелье маны', 150.00, 5), ('Алмазный меч', 600.00, 2)
 ON CONFLICT (title) DO UPDATE SET price = EXCLUDED.price, stock = EXCLUDED.stock;
-
 BEGIN;
 UPDATE wallets SET balance = balance - 150.00 WHERE owner = 'Алиса';
 UPDATE shop_items SET stock = stock - 1 WHERE title = 'Зелье маны';
@@ -1039,10 +1152,9 @@ SAVEPOINT after_potion;
 UPDATE wallets SET balance = balance - 600.00 WHERE owner = 'Алиса'; -- ERROR CHECK
 ROLLBACK TO SAVEPOINT after_potion;
 COMMIT;
-
 -- Проверка: у Алисы 250.00, зелий осталось 4
-SELECT owner, balance FROM wallets WHERE owner = 'Алиса';
-SELECT title, stock FROM shop_items WHERE title = 'Зелье маны';</pre>
+SELECT (SELECT balance FROM wallets WHERE owner = 'Алиса') AS alice_balance,
+       (SELECT stock FROM shop_items WHERE title = 'Зелье маны') AS potion_stock;</pre>
                 </div>
               </div>
             </div>
@@ -1407,7 +1519,7 @@ ON CONFLICT (owner) DO UPDATE SET balance = EXCLUDED.balance;
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <p style="font-size:15.5px;">Золотое правило PostgreSQL: <strong>читатели никогда не блокируют писателей, а писатели не блокируют читателей</strong>. При <code class="inline">UPDATE</code> старая версия остаётся на диске, а рядом рождается новая:</p>
+              <p style="font-size:16.5px;">Золотое правило PostgreSQL: <strong>читатели никогда не блокируют писателей, а писатели не блокируют читателей</strong>. При <code class="inline">UPDATE</code> старая версия остаётся на диске, а рядом рождается новая:</p>
 
               <div class="svg-card">
                 <svg viewBox="0 0 1120 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Как PostgreSQL выполняет UPDATE под капотом: старая версия помечается xmax, а рядом создаётся новая версия с новым ctid">
@@ -1452,15 +1564,15 @@ ON CONFLICT (owner) DO UPDATE SET balance = EXCLUDED.balance;
               <div class="grid-3 fragment">
                 <div class="card-soft">
                   <div class="card-title" style="margin-bottom:4px;"><code class="inline">ctid</code> · Адрес на диске</div>
-                  <p style="font-size:14px; line-height:1.4;">Точные координаты строки: <code class="inline">(номер_страницы, номер_строки)</code>.</p>
+                  <p>Точные координаты строки: <code class="inline">(номер_страницы, номер_строки)</code>.</p>
                 </div>
                 <div class="card-soft">
                   <div class="card-title" style="margin-bottom:4px;"><code class="inline">xmin</code> · Рождение</div>
-                  <p style="font-size:14px; line-height:1.4;">ID транзакции, которая <strong>создала</strong> эту версию строки.</p>
+                  <p>ID транзакции, которая <strong>создала</strong> эту версию строки.</p>
                 </div>
                 <div class="card-soft">
                   <div class="card-title" style="margin-bottom:4px;"><code class="inline">xmax</code> · Устаревание</div>
-                  <p style="font-size:14px; line-height:1.4;">ID удалившей/обновившей транзакции (<code class="inline">0</code>, если версия живая).</p>
+                  <p>ID удалившей/обновившей транзакции (<code class="inline">0</code>, если версия живая).</p>
                 </div>
               </div>
             </div>
@@ -1521,30 +1633,34 @@ ORDER BY id;</pre>
                 </div>
               </div>
 
-              <div class="fragment tab-sync-output" data-tab-group="l4-2-xray" style="display:flex; flex-direction:column; gap:12px;">
+              <div class="tab-sync-output" data-tab-group="l4-2-xray">
                 <div class="tab-pane active" data-pane="x1">
-                  <div class="console-card">
-                    <div class="console-head">Ответ PostgreSQL · Все 3 строки родились в одной транзакции (xmin = 742)</div>
+                  <div class="fragment">
+                    <div class="console-card">
+                      <div class="console-head">Ответ PostgreSQL · Все 3 строки родились в одной транзакции (xmin = 742)</div>
 <pre class="console-pre"> ctid  | xmin | xmax | id |  name  | gold
 -------+------+------+----+--------+------
  (0,1) |  742 |    0 |  1 | Рыцарь |  100
  (0,2) |  742 |    0 |  2 | Маг    |  250
  (0,3) |  742 |    0 |  3 | Лучник |  180</pre>
+                    </div>
                   </div>
                 </div>
 
                 <div class="tab-pane" data-pane="x2">
-                  <div class="console-card">
-                    <div class="console-head">Ответ PostgreSQL · Рыцарь «переехал» с (0,1) на (0,4), xmin вырос до 743!</div>
+                  <div class="fragment" style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="console-card">
+                      <div class="console-head">Ответ PostgreSQL · Рыцарь «переехал» с (0,1) на (0,4), xmin вырос до 743!</div>
 <pre class="console-pre"> ctid  | xmin | xmax | id |  name  | gold
 -------+------+------+----+--------+------
  (0,4) |  743 |    0 |  1 | Рыцарь |  150
  (0,2) |  742 |    0 |  2 | Маг    |  250
  (0,3) |  742 |    0 |  3 | Лучник |  180</pre>
-                  </div>
-                  <div class="callout tip">
-                    <span class="callout-icon">📍</span>
-                    <div>Старая строка <code class="inline">(0,1)</code> никуда не испарилась — она осталась на диске с пометкой <code class="inline">xmax = 743</code> и просто скрыта от новых запросов!</div>
+                    </div>
+                    <div class="callout tip">
+                      <span class="callout-icon">📍</span>
+                      <div>Старая строка <code class="inline">(0,1)</code> никуда не испарилась — она осталась на диске с пометкой <code class="inline">xmax = 743</code> и просто скрыта от новых запросов!</div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1555,26 +1671,76 @@ ORDER BY id;</pre>
             </template>
           </section>
 
-          <!-- СЛАЙД 04: СНИМКИ ВРЕМЕНИ (SNAPSHOTS) И ЖИВОЙ MVCC В ДВУХ ОКНАХ -->
+          <!-- СЛАЙД 04А: СНИМКИ ВРЕМЕНИ (SNAPSHOTS) -->
           <section class="slide">
             <div class="slide-head">
               <div>
                 <div class="slide-kicker">02 · Снимки данных (Snapshots)</div>
-                <h2 class="slide-title">Как два окна видят разное: живой <code class="inline">MVCC</code> в двух <code class="inline">psql</code></h2>
+                <h2 class="slide-title">Как два окна одновременно видят разное в <code class="inline">MVCC</code></h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="grid-55-45" style="flex:1;">
-                <div style="display:flex; flex-direction:column; gap:11px;">
-                  <div class="code-card">
-                    <div class="code-head">
-                      <div class="code-head-left">
-                        <span class="lang-pill sql">SQL</span>
-                        <span class="code-title">Пример 3 · Выполняй в двух терминалах (pg_primary)</span>
-                      </div>
-                      <button class="copy-code-btn" type="button">Копировать</button>
-                    </div>
+              <p style="font-size:16.5px;">PostgreSQL хранит обе версии строки на диске и показывает каждому запросу его собственный снимок:</p>
+
+              <div class="tbl-wrap" style="flex:1;">
+                <table class="data-tbl">
+                  <thead>
+                    <tr>
+                      <th style="width:26%;">Действие Т2</th>
+                      <th style="width:42%;">На диске</th>
+                      <th>Видит Т1</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Ничего не менял</td>
+                      <td><code class="inline">(0,2)</code> 250 (<code class="inline">xmax = 0</code>)</td>
+                      <td><strong>250</strong></td>
+                    </tr>
+                    <tr>
+                      <td><code class="inline">UPDATE 999</code> (без <code class="inline">COMMIT</code>)</td>
+                      <td><code class="inline">(0,2)</code> <code class="inline">xmax = 744</code><br /><code class="inline">(0,5)</code> <code class="inline">xmin = 744</code></td>
+                      <td><strong>250</strong> (транзакция 744 не закрыта!)</td>
+                    </tr>
+                    <tr>
+                      <td>Нажал <code class="inline">COMMIT</code></td>
+                      <td><code class="inline">(0,2)</code> мёртвая · <code class="inline">(0,5)</code> живая</td>
+                      <td><strong>999</strong> (<code class="inline">(0,5)</code>)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="callout fragment">
+                <span class="callout-icon">📸</span>
+                <div><strong>Аналогия фото доски:</strong> <em>Snapshot</em> — список завершённых транзакций на момент запроса. Пока Т2 не закоммитила, Т1 видит фото старой версии <code class="inline">(0,2)</code>.</div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Аналогия фото доски:</strong> <em>Snapshot</em> (снимок данных) — это точный список транзакций, которые уже завершились на момент запуска запроса.</p>
+              <p>Пока Т2 не выполнил <code>COMMIT</code>, транзакция <code>744</code> считается активной, поэтому Т1 спокойно читает старую версию <code>(0,2)</code> без миллисекунды ожидания.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 04Б: ПРАКТИКА MVCC В ДВУХ PSQL -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker">02 · Практика MVCC в двух psql</div>
+                <h2 class="slide-title">Пример 3: наблюдаем живой <code class="inline">MVCC</code> в двух терминалах</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="code-card">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <span class="code-title">Пример 3 · Выполняй в двух терминалах (pg_primary)</span>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 <pre class="code-pre compact" data-lang="sql">-- [ШАГ 1 · ТЕРМИНАЛ 2] Меняем золото Мага (БЕЗ COMMIT!)
 BEGIN;
 SELECT pg_current_xact_id(); -- Запомни ID (напр. 744)
@@ -1589,53 +1755,15 @@ FROM mvcc_heroes WHERE name = 'Маг';
 -- [ШАГ 4 · ТЕРМИНАЛ 1] Читаем Мага ещё раз!
 SELECT ctid, xmin, xmax, name, gold
 FROM mvcc_heroes WHERE name = 'Маг';</pre>
-                  </div>
+              </div>
 
-                  <div class="console-card fragment">
-                    <div class="console-head">Ответ в Терминале 1 · Шаг 2 (до COMMIT) vs Шаг 4 (после)</div>
-<pre class="console-pre" style="font-size:12px; line-height:1.38;">-- Шаг 2: НЕ завис! Золото 250, но xmax уже = 744!
+              <div class="console-card fragment">
+                <div class="console-head">Ответ в Терминале 1 · Шаг 2 (до COMMIT) vs Шаг 4 (после)</div>
+<pre class="console-pre">-- Шаг 2: НЕ завис! Золото 250, но xmax уже = 744!
  (0,2) | xmin: 742 | xmax: 744 | Маг | 250
 
 -- Шаг 4: после COMMIT Т1 переключился на новую версию (0,5)
  (0,5) | xmin: 744 | xmax:   0 | Маг | 999</pre>
-                  </div>
-                </div>
-
-                <div style="display:flex; flex-direction:column; gap:11px;">
-                  <div class="tbl-wrap" style="flex:1;">
-                    <table class="data-tbl">
-                      <thead>
-                        <tr>
-                          <th>Действие Т2</th>
-                          <th>На диске</th>
-                          <th>Видит Т1</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td>Ничего не менял</td>
-                          <td><code class="inline">(0,2)</code> 250 (<code class="inline">xmax=0</code>)</td>
-                          <td><strong>250</strong></td>
-                        </tr>
-                        <tr>
-                          <td><code class="inline">UPDATE 999</code><br />(без COMMIT)</td>
-                          <td><code class="inline">(0,2)</code> <code class="inline">xmax=744</code><br /><code class="inline">(0,5)</code> <code class="inline">xmin=744</code></td>
-                          <td><strong>250</strong><br />(744 не закрыта!)</td>
-                        </tr>
-                        <tr>
-                          <td>Нажал <code class="inline">COMMIT</code></td>
-                          <td><code class="inline">(0,2)</code> мёртвая<br /><code class="inline">(0,5)</code> живая</td>
-                          <td><strong>999</strong><br />(<code class="inline">(0,5)</code>)</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div class="callout">
-                    <span class="callout-icon">📸</span>
-                    <div><strong>Аналогия фото доски:</strong> <em>Snapshot</em> — список завершённых транзакций на момент запроса. Пока Т2 не закоммитила, Т1 видит фото старой версии <code class="inline">(0,2)</code>.</div>
-                  </div>
-                </div>
               </div>
             </div>
             <template class="slide-notes">
@@ -1736,22 +1864,26 @@ FROM pg_stat_user_tables WHERE relname = 'bloat_lab';</pre>
                     </div>
                   </div>
 
-                  <div class="fragment tab-sync-output" data-tab-group="l4-2-bloat">
+                  <div class="tab-sync-output" data-tab-group="l4-2-bloat">
                     <div class="tab-pane active" data-pane="b1">
-                      <div class="console-card">
-                        <div class="console-head">Ответ PostgreSQL · Исходный вес 10 000 живых строк</div>
+                      <div class="fragment">
+                        <div class="console-card">
+                          <div class="console-head">Ответ PostgreSQL · Исходный вес 10 000 живых строк</div>
 <pre class="console-pre"> size_before
 -------------
  1280 kB</pre>
+                        </div>
                       </div>
                     </div>
 
                     <div class="tab-pane" data-pane="b2">
-                      <div class="console-card error">
-                        <div class="console-head">Ответ PostgreSQL · Таблица растолстела в 5 РАЗ при тех же 10k строк!</div>
+                      <div class="fragment">
+                        <div class="console-card error">
+                          <div class="console-head">Ответ PostgreSQL · Таблица растолстела в 5 РАЗ при тех же 10k строк!</div>
 <pre class="console-pre"> size_after | n_live_tup | n_dead_tup
 ------------+------------+------------
  6400 kB    |      10000 |      40000</pre>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1842,46 +1974,106 @@ FROM pg_stat_user_tables WHERE relname = 'bloat_lab';</pre>
             </template>
           </section>
 
-          <!-- СЛАЙД 08: ПРАКТИКА VACUUM, ОШИБКА ВНУТРИ BEGIN И VACUUM FULL -->
+          <!-- СЛАЙД 08А: ПРАКТИКА УБОРКИ · ШАГ 1 ИЗ 3 (VACUUM VERBOSE) -->
           <section class="slide">
             <div class="slide-head">
               <div>
-                <div class="slide-kicker">04 · Практика уборки</div>
-                <h2 class="slide-title"><code class="inline">VACUUM VERBOSE</code>, запрет в транзакции и <code class="inline">VACUUM FULL</code></h2>
+                <div class="slide-kicker">04 · Практика уборки · Шаг 1 из 3</div>
+                <h2 class="slide-title">Пример 5: мягкая уборка <code class="inline">VACUUM (VERBOSE, ANALYZE)</code></h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="code-card" data-tab-group="l4-2-vac">
+              <div class="code-card">
                 <div class="code-head">
                   <div class="code-head-left">
                     <span class="lang-pill sql">SQL</span>
-                    <div class="code-tabs">
-                      <button class="code-tab active" type="button" data-tab="v1">1. Пример 5 · VACUUM VERBOSE</button>
-                      <button class="code-tab" type="button" data-tab="v2">2. Краш-тест · Внутри BEGIN</button>
-                      <button class="code-tab" type="button" data-tab="v3">3. Пример 6 · FULL и Autovacuum</button>
-                    </div>
+                    <span class="code-title">Мягкая уборка и обновление статистики планировщика</span>
                   </div>
                   <button class="copy-code-btn" type="button">Копировать</button>
                 </div>
-
-                <div class="tab-pane active" data-pane="v1">
 <pre class="code-pre compact" data-lang="sql">-- Мягкая уборка + обновление статистики планировщика (ANALYZE)
 VACUUM (VERBOSE, ANALYZE) bloat_lab;
 
 SELECT pg_size_pretty(pg_relation_size('bloat_lab')) AS size_after_vacuum,
        n_live_tup, n_dead_tup, last_vacuum
 FROM pg_stat_user_tables WHERE relname = 'bloat_lab';</pre>
-                </div>
+              </div>
 
-                <div class="tab-pane" data-pane="v2">
+              <div class="console-card fragment">
+                <div class="console-head">Ответ PostgreSQL · 40 000 мёртвых строк убраны, слоты готовы к повторному использованию</div>
+<pre class="console-pre">INFO:  tuples: 40000 removed, 10000 remain, 0 are dead but not yet removable
+ size_after_vacuum | n_live_tup | n_dead_tup |       last_vacuum
+-------------------+------------+------------+------------------------
+ 6400 kB           |      10000 |          0 | 2026-11-26 09:42:11+05</pre>
+              </div>
+
+              <div class="callout tip fragment">
+                <span class="callout-icon">♻️</span>
+                <div>Файл остался <code class="inline">6400 kB</code>, но все <strong>40 000 очищенных слотов</strong> свободны — следующие <code class="inline">UPDATE</code> и <code class="inline">INSERT</code> лягут внутрь без роста файла!</div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Шаг 1 из 3:</strong> обратите внимание на отчёт <code>40000 removed, 10000 remain</code> и <code>n_dead_tup = 0</code>. Файл остался <code>6400 kB</code>, но следующие 4 массовых <code>UPDATE</code> вообще не увеличат его размер, так как лягут в очищенные слоты.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 08Б: ПРАКТИКА УБОРКИ · ШАГ 2 ИЗ 3 (КРАШ-ТЕСТ) -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker danger">04 · Практика уборки · Шаг 2 из 3</div>
+                <h2 class="slide-title">Краш-тест: почему <code class="inline">VACUUM</code> нельзя запускать в <code class="inline">BEGIN</code></h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="code-card">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <span class="code-title">Попытка запустить VACUUM внутри транзакции</span>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 <pre class="code-pre" data-lang="sql">-- Уборка диска необратима — её нельзя откатить через ROLLBACK!
 BEGIN;
-VACUUM bloat_lab;
--- После ошибки не забудь закрыть блок: ROLLBACK;</pre>
-                </div>
+VACUUM bloat_lab;</pre>
+              </div>
 
-                <div class="tab-pane" data-pane="v3">
+              <div class="console-card error fragment">
+                <div class="console-head">Ошибка PostgreSQL · VACUUM запускается только вне блока BEGIN</div>
+<pre class="console-pre">ERROR:  VACUUM cannot run inside a transaction block</pre>
+              </div>
+
+              <div class="callout warn fragment">
+                <span class="callout-icon">↩️</span>
+                <div>Операции обслуживания диска нельзя откатить через <code class="inline">ROLLBACK</code> — поэтому ORM и миграторы должны запускать <code class="inline">VACUUM</code> в режиме <em>autocommit</em>. После ошибки не забудь закрыть блок: <code class="inline">ROLLBACK;</code>.</div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Шаг 2 из 3:</strong> покажите частую ошибку при запуске из ORM/миграторов (<code>VACUUM cannot run inside a transaction block</code>). Напомните, что после ошибки транзакция попадает в режим <code>aborted</code> и ждёт <code>ROLLBACK;</code>.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 08В: ПРАКТИКА УБОРКИ · ШАГ 3 ИЗ 3 (VACUUM FULL) -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker">04 · Практика уборки · Шаг 3 из 3</div>
+                <h2 class="slide-title">Пример 6: <code class="inline">VACUUM FULL</code> и настройки <code class="inline">Autovacuum</code></h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="code-card">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <span class="code-title">Возвращаем место ОС и проверяем пороги Autovacuum</span>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 <pre class="code-pre compact" data-lang="sql">-- Переписываем файл начисто (только в песочнице / тех. окне!)
 VACUUM FULL bloat_lab;
 SELECT pg_size_pretty(pg_relation_size('bloat_lab')) AS size_after_full;
@@ -1890,68 +2082,52 @@ SELECT pg_size_pretty(pg_relation_size('bloat_lab')) AS size_after_full;
 SHOW autovacuum;
 SHOW autovacuum_vacuum_threshold;
 SHOW autovacuum_vacuum_scale_factor;</pre>
-                </div>
               </div>
 
-              <div class="fragment tab-sync-output" data-tab-group="l4-2-vac" style="display:flex; flex-direction:column; gap:10px;">
-                <div class="tab-pane active" data-pane="v1">
-                  <div class="console-card">
-                    <div class="console-head">Ответ PostgreSQL · 40 000 мёртвых строк убраны, слоты готовы к повторному использованию</div>
-<pre class="console-pre" style="font-size:12.2px; line-height:1.38;">INFO:  tuples: 40000 removed, 10000 remain, 0 are dead but not yet removable
- size_after_vacuum | n_live_tup | n_dead_tup |          last_vacuum
--------------------+------------+------------+-------------------------------
- 6400 kB           |      10000 |          0 | 2026-11-26 09:42:11.18421+05</pre>
-                  </div>
-                </div>
-
-                <div class="tab-pane" data-pane="v2">
-                  <div class="console-card error">
-                    <div class="console-head">Ошибка PostgreSQL · VACUUM запускается только вне блока BEGIN</div>
-<pre class="console-pre">ERROR:  VACUUM cannot run inside a transaction block</pre>
-                  </div>
-                </div>
-
-                <div class="tab-pane" data-pane="v3">
-                  <div class="console-card">
-                    <div class="console-head">Ответ PostgreSQL · Файл снова 1280 kB, автоуборка включена (50 + 20%)</div>
+              <div class="console-card fragment">
+                <div class="console-head">Ответ PostgreSQL · Файл снова 1280 kB, автоуборка включена (50 + 20%)</div>
 <pre class="console-pre"> size_after_full: 1280 kB
  autovacuum: on  |  threshold: 50  |  scale_factor: 0.2</pre>
-                  </div>
-                </div>
+              </div>
+
+              <div class="callout fragment">
+                <span class="callout-icon">🧮</span>
+                <div><strong>Формула запуска Autovacuum:</strong> фоновый уборщик просыпается, когда число мёртвых строк превышает <code class="inline">50 + 0.2 × число_живых_строк</code>.</div>
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Разбор по вкладкам:</strong> на вкладке 1 обратите внимание на отчёт <code>40000 removed, 10000 remain</code> и <code>n_dead_tup = 0</code>. Файл остался <code>6400 kB</code>, но следующие 4 массовых <code>UPDATE</code> вообще не увеличат его размер, так как лягут в очищенные слоты.</p>
-              <p>На вкладке 2 покажите частую ошибку при запуске из ORM/миграторов (<code>VACUUM cannot run inside a transaction block</code>). На вкладке 3 — возврат к <code>1280 kB</code> и формула запуска <strong>Autovacuum</strong>: <code>50 + 0.2 * число_строк</code>.</p>
+              <p><strong>Шаг 3 из 3:</strong> возвращаем размер таблицы с <code>6400 kB</code> обратно к <code>1280 kB</code> через <code>VACUUM FULL</code> и разбираем формулу запуска <strong>Autovacuum</strong>: <code>50 + 0.2 * число_строк</code>.</p>
             </template>
           </section>
 
-          <!-- СЛАЙД 09: БОЕВАЯ ЭКСПЛУАТАЦИЯ — IDLE IN TRANSACTION, WRAPAROUND И ТЮНИНГ -->
+          <!-- СЛАЙД 09А: ВРАГ #1 — ЗАВИСШИЕ ТРАНЗАКЦИИ И ТЮНИНГ -->
           <section class="slide">
             <div class="slide-head">
               <div>
                 <div class="slide-kicker danger">04 · Продакшен и безопасность</div>
-                <h2 class="slide-title">Враги уборщика: зависшие транзакции и <code class="inline">Wraparound</code></h2>
+                <h2 class="slide-title">Враг #1: зависшие транзакции и тюнинг <code class="inline">Autovacuum</code></h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="grid-2">
+              <p style="font-size:16.5px;">Одна незакрытая транзакция не даёт <code class="inline">VACUUM</code> удалять новые мёртвые версии строк:</p>
+
+              <div class="grid-2" style="flex:1;">
                 <div class="cmp-card bad">
                   <div class="cmp-head">✗ Брошенная транзакция (парализует VACUUM!)</div>
-                  <div class="cmp-body" style="gap:8px; padding:12px 14px;">
+                  <div class="cmp-body">
                     <div class="code-card" style="box-shadow:none;">
 <pre class="code-pre compact" data-lang="sql">BEGIN;
 SELECT count(*) FROM orders;
 -- Ушли на обед на 3 часа (idle in transaction)...</pre>
                     </div>
-                    <p style="font-size:14px;">Пока открыт старый снимок, <code class="inline">VACUUM</code> <strong>не имеет права удалять</strong> ни одну мёртвую строку новее утра — вся база пухнет!</p>
+                    <p>Пока открыт старый снимок, <code class="inline">VACUUM</code> <strong>не имеет права удалять</strong> ни одну мёртвую строку новее утра — вся база пухнет!</p>
                   </div>
                 </div>
 
-                <div class="cmp-card good">
+                <div class="cmp-card good fragment">
                   <div class="cmp-head">✓ Защита таймаутом и точечный тюнинг</div>
-                  <div class="cmp-body" style="gap:8px; padding:12px 14px;">
+                  <div class="cmp-body">
                     <div class="code-card" style="box-shadow:none;">
 <pre class="code-pre compact" data-lang="sql">SET idle_in_transaction_session_timeout = '30s';
 
@@ -1959,24 +2135,51 @@ SELECT count(*) FROM orders;
 ALTER TABLE big_table
   SET (autovacuum_vacuum_scale_factor = 0.01);</pre>
                     </div>
-                    <p style="font-size:14px;">Таймаут сам прервёт забытую сессию, а <code class="inline">scale_factor = 0.01</code> не даст накопить 20 млн мёртвых строк.</p>
+                    <p>Таймаут сам прервёт забытую сессию, а <code class="inline">scale_factor = 0.01</code> не даст накопить 20 млн мёртвых строк.</p>
                   </div>
                 </div>
-              </div>
-
-              <div class="callout danger fragment">
-                <span class="callout-icon">🚨</span>
-                <div><strong>Никогда не отключай Autovacuum в проде!</strong> Номер <code class="inline">xmin</code> — 32-битный (~4 млрд, как одометр старой машины). Без периодической «заморозки» древних строк (<code class="inline">VACUUM FREEZE</code>) случится <strong>Transaction ID Wraparound</strong>, и база остановит запись!</div>
-              </div>
-
-              <div class="callout tip fragment">
-                <span class="callout-icon">🛠️</span>
-                <div><strong>Как сжать таблицу 50 ГБ без простоя?</strong> Не запускай <code class="inline">VACUUM FULL orders;</code> днём — используй регулярный <code class="inline">VACUUM (ANALYZE)</code> или утилиту <code class="inline">pg_repack</code>.</div>
               </div>
             </div>
             <template class="slide-notes">
               <p><strong>Главная байка из реального продакшена:</strong> аналитик в пятницу открыл <code>BEGIN; SELECT ...</code> в DBeaver и захлопнул ноутбук. За выходные <code>autovacuum</code> не смог очистить ни одной мёртвой строки — к понедельнику закончился диск! Лечится параметром <code>idle_in_transaction_session_timeout</code>.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 09Б: WRAPAROUND И СЖАТИЕ БЕЗ ПРОСТОЯ -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker danger">04 · Продакшен и безопасность</div>
+                <h2 class="slide-title"><code class="inline">Transaction ID Wraparound</code> и сжатие таблиц без простоя</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <p style="font-size:16.5px;">Два критических правила эксплуатации <code class="inline">VACUUM</code> на боевых серверах:</p>
+
+              <div class="grid-2" style="flex:1;">
+                <div class="card">
+                  <div class="card-title" style="color:var(--coral);">🚨 Никогда не отключай Autovacuum в проде!</div>
+                  <ul class="bullet-list">
+                    <li>Номер транзакции <code class="inline">xmin</code> — 32-битный (~4 млрд), как одометр старого автомобиля.</li>
+                    <li>Без периодической «заморозки» древних строк (<code class="inline">VACUUM FREEZE</code>) счётчик прокрутится по кругу — случится <strong>Transaction ID Wraparound</strong>.</li>
+                    <li>Чтобы не потерять видимость данных, PostgreSQL <strong>аварийно остановит все записи</strong> в базу!</li>
+                  </ul>
+                </div>
+
+                <div class="card fragment">
+                  <div class="card-title" style="color:var(--emerald);">🛠️ Как сжать таблицу 50 ГБ без простоя?</div>
+                  <ul class="bullet-list">
+                    <li>Не запускай <code class="inline">VACUUM FULL orders;</code> днём — он повесит жёсткий замок и остановит даже <code class="inline">SELECT</code>.</li>
+                    <li>Для ежедневной профилактики используй регулярный мягкий <code class="inline">VACUUM (ANALYZE)</code>.</li>
+                    <li>Если таблицу уже сильно раздуло, сжимай её онлайн-утилитой <code class="inline">pg_repack</code> без блокировки пользователей.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <template class="slide-notes">
               <p><strong>Transaction ID Wraparound:</strong> объясните через аналогию одометра старого автомобиля (после 999 999 он сбрасывается на 000 000). Если <code>xmin</code> прокрутится, старые строки покажутся базе «из будущего». Чтобы этого не случилось, Autovacuum регулярно делает <code>FREEZE</code>.</p>
+              <p>Обязательно запомните название утилиты <code>pg_repack</code> — про неё часто спрашивают на собеседованиях.</p>
             </template>
           </section>
 
@@ -2065,253 +2268,42 @@ ALTER TABLE big_table
             <div class="slide-head">
               <div>
                 <div class="slide-kicker practice">05 · Мини-практикум · Задача 1 из 4 (Базовый)</div>
-                <h2 class="slide-title">Замораживаем отчёт через <code class="inline">REPEATABLE READ</code></h2>
+                <h2 class="slide-title">Проследи три «жизни» одной строки</h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="task-box" style="font-size:15px; padding:13px 18px; line-height:1.45;">
-                Создай <code class="inline">task1_prices (id INT PRIMARY KEY, item TEXT, price INT)</code> с <code class="inline">(1, 'Меч', 500)</code> и <code class="inline">(2, 'Щит', 300)</code>. В <strong>Т1</strong> открой <code class="inline">REPEATABLE READ</code> и посчитай <code class="inline">SUM(price)</code> (= 800). В <strong>Т2</strong> подними меч до <code class="inline">700</code>, вставь <code class="inline">(3, 'Шлем', 200)</code> и сделай <code class="inline">COMMIT</code>. В <strong>Т1</strong> повтори <code class="inline">SUM(price)</code> и убедись, что отчёт остался <code class="inline">800</code> (а после <code class="inline">COMMIT</code> стал <code class="inline">1200</code>)!
+              <div class="task-box" style="font-size:15.5px; padding:15px 20px;">
+                Создай таблицу <code class="inline">task1_items (id SERIAL PRIMARY KEY, title TEXT, price INT)</code>, вставь одну строку <code class="inline">('Компас', 100)</code> и выведи её <code class="inline">ctid, xmin, xmax, title, price</code>. Затем дважды выполни <code class="inline">UPDATE</code> (сначала подними цену до <code class="inline">120</code>, потом до <code class="inline">150</code>) и после каждого обновления снова выведи <code class="inline">ctid, xmin, xmax, title, price</code>. Убедись, что адрес <code class="inline">ctid</code> и <code class="inline">xmin</code> меняются каждый раз.
               </div>
 
               <button class="solution-toggle-btn" type="button" data-solution-btn>Показать решение</button>
 
               <div class="solution-panel" data-solution-panel>
-                <div class="code-card" data-tab-group="l4-3-task1">
+                <div class="code-card">
                   <div class="code-head">
                     <div class="code-head-left">
                       <span class="lang-pill sql">SQL</span>
-                      <div class="code-tabs">
-                        <button class="code-tab active" type="button" data-tab="t1">1. Подготовка</button>
-                        <button class="code-tab" type="button" data-tab="t2">2. Терминал 1 и 2</button>
-                      </div>
+                      <span class="code-title">Эталонное решение · Задача 1</span>
                     </div>
                     <button class="copy-code-btn" type="button">Копировать</button>
                   </div>
+<pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS task1_items;
+CREATE TABLE task1_items (id SERIAL PRIMARY KEY, title TEXT NOT NULL, price INT NOT NULL);
 
-                  <div class="tab-pane active" data-pane="t1">
-<pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS task1_prices;
+INSERT INTO task1_items (title, price) VALUES ('Компас', 100);
+SELECT ctid, xmin, xmax, title, price FROM task1_items; -- (0,1), xmax = 0
 
-CREATE TABLE task1_prices (
-    id    INT PRIMARY KEY,
-    item  TEXT NOT NULL,
-    price INT NOT NULL
-);
+UPDATE task1_items SET price = 120 WHERE title = 'Компас';
+SELECT ctid, xmin, xmax, title, price FROM task1_items; -- (0,2), xmin +1
 
-INSERT INTO task1_prices VALUES
-    (1, 'Меч', 500),
-    (2, 'Щит', 300);</pre>
-                  </div>
-
-                  <div class="tab-pane" data-pane="t2">
-<pre class="code-pre compact" data-lang="sql">-- [ШАГ 1 · Т1] Замораживаем отчёт (вернёт 800, не коммитим!)
-BEGIN ISOLATION LEVEL REPEATABLE READ;
-SELECT SUM(price) AS total_price FROM task1_prices;
--- [ШАГ 2 · Т2] Меняем Меч и добавляем «фантом» Шлем
-BEGIN;
-UPDATE task1_prices SET price = 700 WHERE id = 1;
-INSERT INTO task1_prices VALUES (3, 'Шлем', 200);
-COMMIT;
--- [ШАГ 3 · Т1] Повтор -&gt; 800! После COMMIT -&gt; новый снимок даст 1200
-SELECT SUM(price) AS total_price FROM task1_prices; COMMIT;
-SELECT SUM(price) AS total_price FROM task1_prices;</pre>
-                  </div>
+UPDATE task1_items SET price = 150 WHERE title = 'Компас';
+SELECT ctid, xmin, xmax, title, price FROM task1_items; -- (0,3), xmin +2</pre>
                 </div>
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Практикум · Задача 1:</strong> убедитесь, что студенты заметили обе защиты разом: ни изменение существующей строки (Non-Repeatable Read), ни вставка «Шлема» (Phantom Read) не просочились в отчёт Т1.</p>
-            </template>
-          </section>
-
-          <!-- СЛАЙД 13: ПРАКТИКУМ · ЗАДАЧА 2 -->
-          <section class="slide">
-            <div class="slide-head">
-              <div>
-                <div class="slide-kicker practice">05 · Мини-практикум · Задача 2 из 4 (Средний)</div>
-                <h2 class="slide-title">Два воркера разбирают очередь через <code class="inline">SKIP LOCKED</code></h2>
-              </div>
-              <span class="slide-badge-num"></span>
-            </div>
-            <div class="slide-body">
-              <div class="task-box" style="font-size:15px; padding:13px 18px; line-height:1.45;">
-                Создай <code class="inline">task2_jobs (id SERIAL PRIMARY KEY, task_name TEXT, status TEXT DEFAULT 'pending', worker TEXT)</code> с 3 задачами: <code class="inline">'Отправить письмо'</code>, <code class="inline">'Сжать видео'</code>, <code class="inline">'Собрать отчёт'</code>. В <strong>Т1</strong> захвати одну <code class="inline">pending</code>-задачу через <code class="inline">FOR UPDATE SKIP LOCKED</code> (не коммить!). В <strong>Т2</strong> тем же запросом забери <strong>2-ю</strong> задачу. Обнови статусы на <code class="inline">'done'</code> (<code class="inline">'worker_1'</code>, <code class="inline">'worker_2'</code>) и закоммить оба окна.
-              </div>
-
-              <button class="solution-toggle-btn" type="button" data-solution-btn>Показать решение</button>
-
-              <div class="solution-panel" data-solution-panel>
-                <div class="code-card" data-tab-group="l4-3-task2">
-                  <div class="code-head">
-                    <div class="code-head-left">
-                      <span class="lang-pill sql">SQL</span>
-                      <div class="code-tabs">
-                        <button class="code-tab active" type="button" data-tab="t1">1. Подготовка</button>
-                        <button class="code-tab" type="button" data-tab="t2">2. Воркеры 1 и 2</button>
-                      </div>
-                    </div>
-                    <button class="copy-code-btn" type="button">Копировать</button>
-                  </div>
-
-                  <div class="tab-pane active" data-pane="t1">
-<pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS task2_jobs;
-
-CREATE TABLE task2_jobs (
-    id        SERIAL PRIMARY KEY,
-    task_name TEXT NOT NULL,
-    status    TEXT NOT NULL DEFAULT 'pending',
-    worker    TEXT
-);
-
-INSERT INTO task2_jobs (task_name) VALUES
-    ('Отправить письмо'), ('Сжать видео'), ('Собрать отчёт');</pre>
-                  </div>
-
-                  <div class="tab-pane" data-pane="t2">
-<pre class="code-pre compact" data-lang="sql">-- [ШАГ 1 · Т1] Воркер 1 берёт задачу id = 1 (не коммитим!)
-BEGIN;
-SELECT id, task_name FROM task2_jobs
-WHERE status = 'pending' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;
--- [ШАГ 2 · Т2] Воркер 2 сразу получает id = 2 и завершает её
-BEGIN;
-SELECT id, task_name FROM task2_jobs
-WHERE status = 'pending' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;
-UPDATE task2_jobs SET status = 'done', worker = 'worker_2' WHERE id = 2; COMMIT;
--- [ШАГ 3 · Т1] Завершаем id = 1 и проверяем итог
-UPDATE task2_jobs SET status = 'done', worker = 'worker_1' WHERE id = 1; COMMIT;
-SELECT id, task_name, status, worker FROM task2_jobs ORDER BY id;</pre>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <template class="slide-notes">
-              <p><strong>Практикум · Задача 2:</strong> классический продакшен-паттерн очереди на PostgreSQL. Уточните, что в реальных воркерах часто совмещают <code>SELECT ... FOR UPDATE SKIP LOCKED</code> и <code>UPDATE ... RETURNING *</code> в одном CTE-запросе.</p>
-            </template>
-          </section>
-
-          <!-- СЛАЙД 14: ПРАКТИКУМ · ЗАДАЧА 3 -->
-          <section class="slide">
-            <div class="slide-head">
-              <div>
-                <div class="slide-kicker practice">05 · Мини-практикум · Задача 3 из 4 (Продвинутый)</div>
-                <h2 class="slide-title">Почини <code class="inline">Deadlock</code> единым порядком блокировок</h2>
-              </div>
-              <span class="slide-badge-num"></span>
-            </div>
-            <div class="slide-body">
-              <div class="task-box" style="font-size:15px; padding:13px 18px; line-height:1.45;">
-                Создай <code class="inline">task3_wallets (id INT PRIMARY KEY, name TEXT, gold INT)</code> с <code class="inline">(10, 'Игрок А', 500)</code> и <code class="inline">(20, 'Игрок Б', 500)</code>. Выполни встречные переводы одновременно (<strong>Т1:</strong> 100 от 10 к 20; <strong>Т2:</strong> 50 от 20 к 10), предваряя оба переводом через <code class="inline">SELECT id FROM task3_wallets WHERE id IN (10, 20) ORDER BY id FOR UPDATE</code>. Убедись, что Deadlock нет, а итог — <code class="inline">450</code> и <code class="inline">550</code>.
-              </div>
-
-              <button class="solution-toggle-btn" type="button" data-solution-btn>Показать решение</button>
-
-              <div class="solution-panel" data-solution-panel>
-                <div class="code-card" data-tab-group="l4-3-task3">
-                  <div class="code-head">
-                    <div class="code-head-left">
-                      <span class="lang-pill sql">SQL</span>
-                      <div class="code-tabs">
-                        <button class="code-tab active" type="button" data-tab="t1">1. Подготовка</button>
-                        <button class="code-tab" type="button" data-tab="t2">2. Встречные переводы</button>
-                      </div>
-                    </div>
-                    <button class="copy-code-btn" type="button">Копировать</button>
-                  </div>
-
-                  <div class="tab-pane active" data-pane="t1">
-<pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS task3_wallets;
-
-CREATE TABLE task3_wallets (
-    id   INT PRIMARY KEY,
-    name TEXT NOT NULL,
-    gold INT NOT NULL
-);
-
-INSERT INTO task3_wallets VALUES
-    (10, 'Игрок А', 500),
-    (20, 'Игрок Б', 500);</pre>
-                  </div>
-
-                  <div class="tab-pane" data-pane="t2">
-<pre class="code-pre compact" data-lang="sql">-- [ШАГ 1 · Т1] 100 от 10 к 20 (НЕ коммитим, идём в Т2!)
-BEGIN;
-SELECT id FROM task3_wallets WHERE id IN (10, 20) ORDER BY id FOR UPDATE;
-UPDATE task3_wallets SET gold = gold - 100 WHERE id = 10;
-UPDATE task3_wallets SET gold = gold + 100 WHERE id = 20;
--- [ШАГ 2 · Т2] 50 от 20 к 10 — ТАКОЙ ЖЕ ORDER BY id (ждёт на id=10!)
-BEGIN;
-SELECT id FROM task3_wallets WHERE id IN (10, 20) ORDER BY id FOR UPDATE;
--- [ШАГ 3 · Т1] COMMIT;  -&gt;  [ШАГ 4 · Т2] «Проснулся» без Deadlock!
-UPDATE task3_wallets SET gold = gold - 50 WHERE id = 20;
-UPDATE task3_wallets SET gold = gold + 50 WHERE id = 10; COMMIT;
-SELECT * FROM task3_wallets ORDER BY id; -- Игрок А = 450, Игрок Б = 550</pre>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <template class="slide-notes">
-              <p><strong>Практикум · Задача 3:</strong> обратите внимание на поведение Т2 на Шаге 2 — вместо Deadlock он спокойно ждёт на первом же <code>id = 10</code>, а после <code>COMMIT</code> в Т1 мгновенно завершает встречный перевод!</p>
-            </template>
-          </section>
-
-          <!-- СЛАЙД 15: ПРАКТИКУМ · ЗАДАЧА 4 -->
-          <section class="slide">
-            <div class="slide-head">
-              <div>
-                <div class="slide-kicker practice">05 · Мини-практикум · Задача 4 из 4 (Диагностика)</div>
-                <h2 class="slide-title">Предохранитель <code class="inline">lock_timeout</code> и поиск блокировщика</h2>
-              </div>
-              <span class="slide-badge-num"></span>
-            </div>
-            <div class="slide-body">
-              <div class="task-box" style="font-size:15px; padding:13px 18px; line-height:1.45;">
-                Создай <code class="inline">task4_orders (id INT PRIMARY KEY, note TEXT)</code> со строкой <code class="inline">(1, 'новый')</code>. В <strong>Т1</strong> открой транзакцию и выполни <code class="inline">UPDATE task4_orders SET note = 'в работе' WHERE id = 1;</code> (не коммить!). В <strong>Т2</strong> проверь отмену через 2 сек с <code class="inline">SET lock_timeout = '2s';</code>, затем найди зависшую сессию Т1 в <code class="inline">pg_stat_activity</code> (<code class="inline">state = 'idle in transaction'</code>) и закрой Т1.
-              </div>
-
-              <button class="solution-toggle-btn" type="button" data-solution-btn>Показать решение</button>
-
-              <div class="solution-panel" data-solution-panel>
-                <div class="code-card" data-tab-group="l4-3-task4">
-                  <div class="code-head">
-                    <div class="code-head-left">
-                      <span class="lang-pill sql">SQL</span>
-                      <div class="code-tabs">
-                        <button class="code-tab active" type="button" data-tab="t1">1. Подготовка</button>
-                        <button class="code-tab" type="button" data-tab="t2">2. Терминал 1 и 2</button>
-                      </div>
-                    </div>
-                    <button class="copy-code-btn" type="button">Копировать</button>
-                  </div>
-
-                  <div class="tab-pane active" data-pane="t1">
-<pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS task4_orders;
-
-CREATE TABLE task4_orders (
-    id   INT PRIMARY KEY,
-    note TEXT NOT NULL
-);
-
-INSERT INTO task4_orders VALUES (1, 'новый');</pre>
-                  </div>
-
-                  <div class="tab-pane" data-pane="t2">
-<pre class="code-pre compact" data-lang="sql">-- [ШАГ 1 · Т1] Удерживаем блокировку в открытой транзакции
-BEGIN;
-UPDATE task4_orders SET note = 'в работе' WHERE id = 1;
--- [ШАГ 2 · Т2] Предохранитель lock_timeout (ошибка ровно через 2 сек!)
-SET lock_timeout = '2s';
-UPDATE task4_orders SET note = 'отменён' WHERE id = 1;
--- [ШАГ 3 · Т2] Находим виновника в pg_stat_activity
-SELECT pid, state, left(query, 55) AS last_query
-FROM pg_stat_activity
-WHERE datname = 'learning_db' AND state = 'idle in transaction';
--- [ШАГ 4 · Т1] ROLLBACK;</pre>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <template class="slide-notes">
-              <p><strong>Практикум · Задача 4:</strong> после закрытия транзакции в Т1 можно напомнить студентам выполнить <code>RESET lock_timeout;</code> в Т2, чтобы вернуть стандартные настройки сессии.</p>
+              <p><strong>Практикум · Задача 1:</strong> простая и наглядная разминка на MVCC. Спросите студентов, какой адрес <code>ctid</code> и какой <code>xmin</code> они получили на третьем шаге — убедитесь, что оба значения изменились после каждого <code>UPDATE</code>.</p>
             </template>
           </section>
 
@@ -2762,7 +2754,7 @@ INSERT INTO task4_trap VALUES (1, 10);
                       <td>Ведёт себя точно так же, как <code class="inline">READ COMMITTED</code>.</td>
                     </tr>
                     <tr>
-                      <td><code class="inline">READ COMMITTED</code><br /><span style="font-size:12px; color:var(--text-muted);">(по умолчанию)</span></td>
+                      <td><code class="inline">READ COMMITTED</code><br /><span style="color:var(--text-muted);">(по умолчанию)</span></td>
                       <td>Запрещено</td>
                       <td>Возможно</td>
                       <td>Возможно</td>
@@ -2803,30 +2795,24 @@ INSERT INTO task4_trap VALUES (1, 10);
             </template>
           </section>
 
-          <!-- СЛАЙД 03: ПРАКТИКА — СТЕНД И REPEATABLE READ (ПРИМЕРЫ 1 И 2) -->
+          <!-- СЛАЙД 03А: ПРАКТИКА ИЗОЛЯЦИИ · ШАГ 1 ИЗ 3 (СТЕНД) -->
           <section class="slide">
             <div class="slide-head">
               <div>
-                <div class="slide-kicker">01 · Практика изоляции</div>
-                <h2 class="slide-title">Стенд и «заморозка» снимка в <code class="inline">REPEATABLE READ</code></h2>
+                <div class="slide-kicker">01 · Практика изоляции · Шаг 1 из 3</div>
+                <h2 class="slide-title">Пример 1: готовим стенд (<code class="inline">lock_accounts</code> и <code class="inline">ticket_queue</code>)</h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="code-card" data-tab-group="l4-3-iso">
+              <div class="code-card">
                 <div class="code-head">
                   <div class="code-head-left">
                     <span class="lang-pill sql">SQL</span>
-                    <div class="code-tabs">
-                      <button class="code-tab active" type="button" data-tab="i1">1. Пример 1 · Стенд</button>
-                      <button class="code-tab" type="button" data-tab="i2">2. Пример 2 · Шаги 1–3</button>
-                      <button class="code-tab" type="button" data-tab="i3">3. Шаг 4 · Конфликт записи</button>
-                    </div>
+                    <span class="code-title">Две таблицы для экспериментов с изоляцией и блокировками</span>
                   </div>
                   <button class="copy-code-btn" type="button">Копировать</button>
                 </div>
-
-                <div class="tab-pane active" data-pane="i1">
 <pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS lock_accounts, ticket_queue;
 
 CREATE TABLE lock_accounts (
@@ -2841,9 +2827,36 @@ CREATE TABLE ticket_queue (
 );
 INSERT INTO ticket_queue (seat) VALUES ('Ряд 1, Место 1'), ('Ряд 1, Место 2'), ('Ряд 1, Место 3');
 SHOW transaction_isolation;</pre>
-                </div>
+              </div>
 
-                <div class="tab-pane" data-pane="i2">
+              <div class="console-card fragment">
+                <div class="console-head">Ответ PostgreSQL · Уровень изоляции по умолчанию</div>
+<pre class="console-pre"> transaction_isolation: read committed</pre>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Шаг 1 из 3:</strong> готовим две таблицы для всего урока (<code>lock_accounts</code> и <code>ticket_queue</code>) и проверяем уровень изоляции по умолчанию — <code>read committed</code>.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 03Б: ПРАКТИКА ИЗОЛЯЦИИ · ШАГ 2 ИЗ 3 (REPEATABLE READ) -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker">01 · Практика изоляции · Шаг 2 из 3</div>
+                <h2 class="slide-title">Пример 2: замораживаем снимок в <code class="inline">REPEATABLE READ</code></h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="code-card">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <span class="code-title">Шаги 1–3 · Работа в двух окнах psql</span>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 <pre class="code-pre compact" data-lang="sql">-- [ШАГ 1 · ТЕРМИНАЛ 1] Фиксируем снимок на всю транзакцию (видит 1000.00)
 BEGIN ISOLATION LEVEL REPEATABLE READ;
 SELECT owner, balance FROM lock_accounts WHERE id = 1;
@@ -2855,9 +2868,38 @@ COMMIT;
 
 -- [ШАГ 3 · ТЕРМИНАЛ 1] Снова читаем Алису в ТОЙ ЖЕ транзакции:
 SELECT owner, balance FROM lock_accounts WHERE id = 1;</pre>
-                </div>
+              </div>
 
-                <div class="tab-pane" data-pane="i3">
+              <div class="console-card fragment">
+                <div class="console-head">Ответ PostgreSQL в Терминале 1 · Шаг 3</div>
+<pre class="console-pre"> owner | balance
+-------+---------
+ Алиса | 1000.00   &lt;-- Всё ещё 1000.00! Non-Repeatable Read побеждён!</pre>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Шаг 2 из 3:</strong> показываем, что <code>REPEATABLE READ</code> полностью замораживает снимок Т1 — баланс Алисы остаётся <code>1000.00</code> даже после <code>COMMIT</code> в Т2.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 03В: ПРАКТИКА ИЗОЛЯЦИИ · ШАГ 3 ИЗ 3 (КОНФЛИКТ ЗАПИСИ) -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker danger">01 · Практика изоляции · Шаг 3 из 3</div>
+                <h2 class="slide-title">Конфликт записи в <code class="inline">REPEATABLE READ</code> (ошибка <code class="inline">40001</code>)</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="code-card">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <span class="code-title">Шаг 4 · Попытка обновить строку, уже изменённую в Т2</span>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 <pre class="code-pre" data-lang="sql">-- [ШАГ 4 · ТЕРМИНАЛ 1] Пытаемся ИЗМЕНИТЬ уже обновлённую Т2 строку Алисы!
 UPDATE lock_accounts
 SET balance = balance - 100.00
@@ -2865,41 +2907,20 @@ WHERE id = 1;
 
 -- После ошибки обязательно закрываем сломанную транзакцию:
 ROLLBACK;</pre>
-                </div>
               </div>
 
-              <div class="fragment tab-sync-output" data-tab-group="l4-3-iso" style="display:flex; flex-direction:column; gap:10px;">
-                <div class="tab-pane active" data-pane="i1">
-                  <div class="console-card">
-                    <div class="console-head">Ответ PostgreSQL · Уровень изоляции по умолчанию</div>
-<pre class="console-pre"> transaction_isolation: read committed</pre>
-                  </div>
-                </div>
-
-                <div class="tab-pane" data-pane="i2">
-                  <div class="console-card">
-                    <div class="console-head">Ответ PostgreSQL в Терминале 1 · Шаг 3</div>
-<pre class="console-pre"> owner | balance
--------+---------
- Алиса | 1000.00   &lt;-- Всё ещё 1000.00! Non-Repeatable Read побеждён!</pre>
-                  </div>
-                </div>
-
-                <div class="tab-pane" data-pane="i3">
-                  <div class="console-card error">
-                    <div class="console-head">Ошибка PostgreSQL в Терминале 1 (код 40001)</div>
+              <div class="console-card error fragment">
+                <div class="console-head">Ошибка PostgreSQL в Терминале 1 (код 40001)</div>
 <pre class="console-pre" style="white-space:pre-wrap;">ERROR:  could not serialize access due to concurrent update</pre>
-                  </div>
-                  <div class="callout tip" style="padding:10px 14px; font-size:13.8px;">
-                    <span class="callout-icon">🛡️</span>
-                    <div>PostgreSQL не дал Т1 тихо затереть пополнение Т2: вместо потери денег база честно просит откатиться и повторить транзакцию на свежих данных!</div>
-                  </div>
-                </div>
+              </div>
+
+              <div class="callout tip fragment">
+                <span class="callout-icon">🛡️</span>
+                <div>PostgreSQL не дал Т1 тихо затереть пополнение Т2: вместо потери денег база честно просит откатиться и повторить транзакцию на свежих данных!</div>
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Пошаговое демо:</strong> на вкладке 1 готовим две таблицы для всего урока (<code>lock_accounts</code> и <code>ticket_queue</code>). На вкладке 2 показываем, что <code>REPEATABLE READ</code> полностью замораживает снимок Т1 — баланс Алисы остаётся <code>1000.00</code> даже после <code>COMMIT</code> в Т2.</p>
-              <p>На вкладке 3 самый интересный момент: как только Т1 пытается обновить строку, которую уже успел изменить Т2, PostgreSQL выдаёт ошибку сериализации <code>could not serialize access due to concurrent update</code>, защищая от потери обновления!</p>
+              <p><strong>Шаг 3 из 3:</strong> самый интересный момент — как только Т1 пытается обновить строку, которую уже успел изменить Т2, PostgreSQL выдаёт ошибку сериализации <code>could not serialize access due to concurrent update</code>, защищая от потери обновления!</p>
             </template>
           </section>
 
@@ -3004,11 +3025,11 @@ ROLLBACK;</pre>
               <div class="grid-2 fragment">
                 <div class="card-soft">
                   <div class="card-title" style="margin-bottom:4px;">🎟️ Зачем нужен <code class="inline">FOR UPDATE</code>?</div>
-                  <p style="font-size:14.2px; line-height:1.42;">Обычный <code class="inline">SELECT</code> не блокирует строку — два болельщика одновременно увидят <code class="inline">status = 'free'</code> и купят одно и то же кресло.</p>
+                  <p>Обычный <code class="inline">SELECT</code> не блокирует строку — два болельщика одновременно увидят <code class="inline">status = 'free'</code> и купят одно и то же кресло.</p>
                 </div>
                 <div class="card-soft">
                   <div class="card-title" style="margin-bottom:4px;">🤝 А что делает <code class="inline">FOR SHARE</code>?</div>
-                  <p style="font-size:14.2px; line-height:1.42;">«Только не меняйте!»: пускает других с <code class="inline">FOR SHARE</code>, но не даёт сделать <code class="inline">UPDATE</code> или <code class="inline">DELETE</code> до конца транзакции.</p>
+                  <p>«Только не меняйте!»: пускает других с <code class="inline">FOR SHARE</code>, но не даёт сделать <code class="inline">UPDATE</code> или <code class="inline">DELETE</code> до конца транзакции.</p>
                 </div>
               </div>
             </div>
@@ -3018,107 +3039,72 @@ ROLLBACK;</pre>
             </template>
           </section>
 
-          <!-- СЛАЙД 06: ПРАКТИКА БРОНИРОВАНИЯ (ПРИМЕРЫ 3 И 4) + LOCK TABLE -->
+          <!-- СЛАЙД 06А: ПРАКТИКА БРОНИРОВАНИЯ (NOWAIT И SKIP LOCKED) -->
           <section class="slide">
             <div class="slide-head">
               <div>
                 <div class="slide-kicker">02 · Практика строчных замков</div>
-                <h2 class="slide-title">Очередь билетов: <code class="inline">NOWAIT</code>, <code class="inline">SKIP LOCKED</code> и антипаттерн <code class="inline">LOCK TABLE</code></h2>
+                <h2 class="slide-title">Очередь билетов: <code class="inline">NOWAIT</code> и <code class="inline">SKIP LOCKED</code> (Примеры 3–4)</h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="grid-55-45" style="flex:1;">
-                <div style="min-width:0; display:flex; flex-direction:column; gap:11px;">
-                  <div class="code-card" data-tab-group="l4-3-queue">
-                    <div class="code-head">
-                      <div class="code-head-left">
-                        <span class="lang-pill sql">SQL</span>
-                        <div class="code-tabs">
-                          <button class="code-tab active" type="button" data-tab="q1">1. Пример 3 · NOWAIT</button>
-                          <button class="code-tab" type="button" data-tab="q2">2. Пример 4 · SKIP LOCKED</button>
-                        </div>
-                      </div>
-                      <button class="copy-code-btn" type="button">Копировать</button>
+              <div class="code-card" data-tab-group="l4-3-queue">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <div class="code-tabs">
+                      <button class="code-tab active" type="button" data-tab="q1">1. Пример 3 · NOWAIT</button>
+                      <button class="code-tab" type="button" data-tab="q2">2. Пример 4 · SKIP LOCKED</button>
                     </div>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 
-                    <div class="tab-pane active" data-pane="q1">
+                <div class="tab-pane active" data-pane="q1">
 <pre class="code-pre compact" data-lang="sql">-- [ШАГ 1 · Т1] Берём Место 1 и держим замок!
 BEGIN;
 SELECT id, seat, status FROM ticket_queue
-WHERE status = 'free' ORDER BY id LIMIT 1
-FOR UPDATE; -- Заблокирован id = 1
+WHERE status = 'free' ORDER BY id LIMIT 1 FOR UPDATE; -- Заблокирован id = 1
 
 -- [ШАГ 2 · Т2] Пробуем забрать id = 1 с NOWAIT
 BEGIN;
-SELECT id, seat FROM ticket_queue
-WHERE id = 1 FOR UPDATE NOWAIT;</pre>
-                    </div>
+SELECT id, seat FROM ticket_queue WHERE id = 1 FOR UPDATE NOWAIT;</pre>
+                </div>
 
-                    <div class="tab-pane" data-pane="q2">
-<pre class="code-pre compact" data-lang="sql">-- [ШАГ 3 · Т2] Откатываем ошибку и берём свободное
+                <div class="tab-pane" data-pane="q2">
+<pre class="code-pre compact" data-lang="sql">-- [ШАГ 3 · Т2] Откатываем ошибку и берём свободное место без ожидания
 ROLLBACK; BEGIN;
 SELECT id, seat FROM ticket_queue
-WHERE status = 'free' ORDER BY id LIMIT 1
-FOR UPDATE SKIP LOCKED; -- Сразу вернёт id = 2!
-UPDATE ticket_queue SET status = 'reserved',
-  buyer = 'Боб' WHERE id = 2;
+WHERE status = 'free' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED; -- Вернёт id = 2!
+UPDATE ticket_queue SET status = 'reserved', buyer = 'Боб' WHERE id = 2;
 COMMIT;
 
 -- [ШАГ 4 · Т1] Завершает бронь id = 1 ('Алиса')
-UPDATE ticket_queue SET status = 'reserved',
-  buyer = 'Алиса' WHERE id = 1;
+UPDATE ticket_queue SET status = 'reserved', buyer = 'Алиса' WHERE id = 1;
 COMMIT;</pre>
-                    </div>
-                  </div>
+                </div>
+              </div>
 
-                  <div class="fragment tab-sync-output" data-tab-group="l4-3-queue">
-                    <div class="tab-pane active" data-pane="q1">
-                      <div class="console-card error">
-                        <div class="console-head">Ошибка в Терминале 2 (из-за NOWAIT)</div>
+              <div class="tab-sync-output" data-tab-group="l4-3-queue">
+                <div class="tab-pane active" data-pane="q1">
+                  <div class="fragment">
+                    <div class="console-card error">
+                      <div class="console-head">Ошибка в Терминале 2 (из-за NOWAIT)</div>
 <pre class="console-pre" style="white-space:pre-wrap;">ERROR:  could not obtain lock on row in relation "ticket_queue"</pre>
-                      </div>
-                    </div>
-
-                    <div class="tab-pane" data-pane="q2">
-                      <div class="console-card">
-                        <div class="console-head">Итог в ticket_queue · Без ожиданий и двойных броней!</div>
-<pre class="console-pre" style="font-size:12px; line-height:1.35;"> id |      seat      |  status  | buyer
-----+----------------+----------+-------
-  1 | Ряд 1, Место 1 | reserved | Алиса
-  2 | Ряд 1, Место 2 | reserved | Боб
-  3 | Ряд 1, Место 3 | free     |</pre>
-                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div style="min-width:0; display:flex; flex-direction:column; gap:11px;">
-                  <div class="cmp-card bad" style="flex:1;">
-                    <div class="cmp-head">✗ Как НЕ надо (LOCK TABLE)</div>
-                    <div class="cmp-body" style="gap:7px; padding:11px 14px;">
-                      <div class="code-card" style="box-shadow:none;">
-<pre class="code-pre compact" data-lang="sql">BEGIN;
-LOCK TABLE ticket_queue
-  IN EXCLUSIVE MODE;
-UPDATE ticket_queue ...;
-COMMIT;</pre>
-                      </div>
-                      <p style="font-size:13.8px;">Останавливает продажу <strong>всех</strong> мест в зале ради одной покупки — очередь покупателей встанет колом.</p>
-                    </div>
-                  </div>
-
-                  <div class="cmp-card good" style="flex:1;">
-                    <div class="cmp-head">✓ Как правильно (строчный замок)</div>
-                    <div class="cmp-body" style="gap:7px; padding:11px 14px;">
-                      <div class="code-card" style="box-shadow:none;">
-<pre class="code-pre compact" data-lang="sql">BEGIN;
-SELECT id FROM ticket_queue
-WHERE status = 'free' LIMIT 1
-FOR UPDATE SKIP LOCKED;
--- UPDATE и COMMIT</pre>
-                      </div>
-                      <p style="font-size:13.8px;">Замок вешается ровно на <strong>одну</strong> строку — сотни покупателей спокойно берут другие кресла параллельно.</p>
+                <div class="tab-pane" data-pane="q2">
+                  <div class="fragment">
+                    <div class="console-card">
+                      <div class="console-head">Итог в ticket_queue · Без ожиданий и двойных броней!</div>
+<pre class="console-pre"> id |      seat      |  status  | buyer
+----+----------------+----------+-------
+  1 | Ряд 1, Место 1 | reserved | Алиса
+  2 | Ряд 1, Место 2 | reserved | Боб
+  3 | Ряд 1, Место 3 | free     |</pre>
                     </div>
                   </div>
                 </div>
@@ -3126,82 +3112,141 @@ FOR UPDATE SKIP LOCKED;
             </div>
             <template class="slide-notes">
               <p><strong>Живое демо в двух окнах:</strong> сначала покажите отказ <code>NOWAIT</code> на вкладке 1, затем переключите на вкладку 2 — <code>SKIP LOCKED</code> мгновенно отдаёт Бобу Место 2, пока Алиса ещё оплачивает Место 1.</p>
-              <p>Справа обязательно проговорите антипаттерн <code>LOCK TABLE</code>: никогда не закрывай весь стадион на ключ, когда достаточно занять одно кресло.</p>
             </template>
           </section>
 
-          <!-- СЛАЙД 07: DEADLOCK — ТУПИК НА УЗКОМ МОСТИКЕ (SVG + ПРИМЕР 5) -->
+          <!-- СЛАЙД 06Б: АНТИПАТТЕРН LOCK TABLE -->
           <section class="slide">
             <div class="slide-head">
               <div>
-                <div class="slide-kicker danger">03 · Взаимная блокировка (Deadlock)</div>
-                <h2 class="slide-title">Тупик на узком мостике: воспроизводим <code class="inline">Deadlock</code></h2>
+                <div class="slide-kicker danger">02 · Антипаттерн блокировок</div>
+                <h2 class="slide-title">Почему <code class="inline">LOCK TABLE</code> опасен в продакшене</h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="grid-45-55" style="flex:1;">
-                <div style="min-width:0; display:flex; flex-direction:column; gap:12px;">
-                  <div class="svg-card">
-                    <svg viewBox="0 0 490 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Классический цикл Deadlock: Терминал 1 держит счёт Алисы и ждёт счёт Боба, Терминал 2 держит счёт Боба и ждёт счёт Алисы">
-                      <defs>
-                        <marker id="l4-3-dlSolid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4338CA" />
-                        </marker>
-                        <marker id="l4-3-dlWait" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626" />
-                        </marker>
-                      </defs>
+              <p style="font-size:16.5px;">Никогда не закрывай весь стадион на ключ, когда достаточно занять одно кресло:</p>
 
-                      <!-- Т1 и Т2 слева -->
-                      <rect x="16" y="20" width="150" height="66" rx="12" fill="#EEF2FF" stroke="#4338CA" stroke-width="2" />
-                      <text x="91" y="50" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="800" fill="#4338CA">Терминал 1</text>
-                      <text x="91" y="71" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" fill="#3730A3">Алиса → Боб</text>
-
-                      <rect x="16" y="180" width="150" height="66" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2" />
-                      <text x="91" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="800" fill="#92400E">Терминал 2</text>
-                      <text x="91" y="231" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" fill="#B45309">Боб → Алиса</text>
-
-                      <!-- Счета справа -->
-                      <rect x="322" y="20" width="152" height="66" rx="12" fill="#FFFFFF" stroke="#18181B" stroke-width="2" />
-                      <text x="398" y="49" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="800" fill="#18181B">id = 1</text>
-                      <text x="398" y="71" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#3F3F46">Счёт: Алиса</text>
-
-                      <rect x="322" y="180" width="152" height="66" rx="12" fill="#FFFFFF" stroke="#18181B" stroke-width="2" />
-                      <text x="398" y="209" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="800" fill="#18181B">id = 2</text>
-                      <text x="398" y="231" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#3F3F46">Счёт: Боб</text>
-
-                      <!-- Держит замок -->
-                      <line x1="166" y1="45" x2="316" y2="45" stroke="#4338CA" stroke-width="2.5" marker-end="url(#l4-3-dlSolid)" />
-                      <text x="241" y="36" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="800" fill="#4338CA">🔒 держит замок</text>
-
-                      <line x1="166" y1="220" x2="316" y2="220" stroke="#4338CA" stroke-width="2.5" marker-end="url(#l4-3-dlSolid)" />
-                      <text x="241" y="242" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="800" fill="#4338CA">🔒 держит замок</text>
-
-                      <!-- Ждёт крест-накрест -->
-                      <line x1="166" y1="68" x2="318" y2="196" stroke="#DC2626" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#l4-3-dlWait)" />
-                      <line x1="166" y1="196" x2="318" y2="68" stroke="#DC2626" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#l4-3-dlWait)" />
-
-                      <rect x="196" y="118" width="98" height="26" rx="7" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2" />
-                      <text x="245" y="135" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="800" fill="#DC2626">⏳ ждут друг друга</text>
-                    </svg>
-                  </div>
-
-                  <div class="callout" style="padding:11px 14px; font-size:13.8px;">
-                    <span class="callout-icon">⏱️</span>
-                    <div><strong>Дежурный судья:</strong> через <code class="inline">deadlock_timeout</code> (~<strong>1 сек</strong>) Postgres находит цикл, прерывает одну сессию (Т2) и размораживает Т1!</div>
+              <div class="grid-2" style="flex:1;">
+                <div class="cmp-card bad">
+                  <div class="cmp-head">✗ Как НЕ надо (LOCK TABLE)</div>
+                  <div class="cmp-body">
+                    <div class="code-card" style="box-shadow:none;">
+<pre class="code-pre compact" data-lang="sql">BEGIN;
+LOCK TABLE ticket_queue
+  IN EXCLUSIVE MODE;
+UPDATE ticket_queue ...;
+COMMIT;</pre>
+                    </div>
+                    <p>Останавливает продажу <strong>всех</strong> мест в зале ради одной покупки — очередь покупателей встанет колом.</p>
                   </div>
                 </div>
 
-                <div style="min-width:0; display:flex; flex-direction:column; gap:11px;">
-                  <div class="code-card">
-                    <div class="code-head">
-                      <div class="code-head-left">
-                        <span class="lang-pill sql">SQL</span>
-                        <span class="code-title">Пример 5 · Выполняй 4 шага строго по очереди</span>
-                      </div>
-                      <button class="copy-code-btn" type="button">Копировать</button>
+                <div class="cmp-card good fragment">
+                  <div class="cmp-head">✓ Как правильно (строчный замок)</div>
+                  <div class="cmp-body">
+                    <div class="code-card" style="box-shadow:none;">
+<pre class="code-pre compact" data-lang="sql">BEGIN;
+SELECT id FROM ticket_queue
+WHERE status = 'free' LIMIT 1
+FOR UPDATE SKIP LOCKED;
+-- UPDATE и COMMIT</pre>
                     </div>
+                    <p>Замок вешается ровно на <strong>одну</strong> строку — сотни покупателей спокойно берут другие кресла параллельно.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Антипаттерн <code>LOCK TABLE</code>:</strong> блокировка всей таблицы ради одной строки превращает многопоточную базу данных в однопоточную очередь.</p>
+              <p>Используйте строчные замки <code>FOR UPDATE SKIP LOCKED</code>, чтобы каждый покупатель или воркер брал свою свободную строку без простоя.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 07А: DEADLOCK — СХЕМА ЦИКЛА ОЖИДАНИЙ -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker danger">03 · Взаимная блокировка (Deadlock)</div>
+                <h2 class="slide-title">Как возникает цикл ожиданий (<code class="inline">Deadlock</code>)</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="svg-card" style="flex:1; display:flex; align-items:center;">
+                <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Классический цикл Deadlock: Терминал 1 держит счёт Алисы и ждёт счёт Боба, Терминал 2 держит счёт Боба и ждёт счёт Алисы">
+                  <defs>
+                    <marker id="l4-3-dlSolid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4338CA" />
+                    </marker>
+                    <marker id="l4-3-dlWait" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626" />
+                    </marker>
+                  </defs>
+
+                  <!-- Т1 и Т2 слева -->
+                  <rect x="20" y="20" width="210" height="72" rx="14" fill="#EEF2FF" stroke="#4338CA" stroke-width="2.2" />
+                  <text x="125" y="51" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="800" fill="#4338CA">Терминал 1</text>
+                  <text x="125" y="74" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#3730A3">Алиса → Боб</text>
+
+                  <rect x="20" y="186" width="210" height="72" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2.2" />
+                  <text x="125" y="217" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="800" fill="#92400E">Терминал 2</text>
+                  <text x="125" y="240" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#B45309">Боб → Алиса</text>
+
+                  <!-- Счета справа -->
+                  <rect x="530" y="20" width="210" height="72" rx="14" fill="#FFFFFF" stroke="#18181B" stroke-width="2.2" />
+                  <text x="635" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="800" fill="#18181B">id = 1</text>
+                  <text x="635" y="74" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#3F3F46">Счёт: Алиса</text>
+
+                  <rect x="530" y="186" width="210" height="72" rx="14" fill="#FFFFFF" stroke="#18181B" stroke-width="2.2" />
+                  <text x="635" y="216" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="800" fill="#18181B">id = 2</text>
+                  <text x="635" y="240" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#3F3F46">Счёт: Боб</text>
+
+                  <!-- Держит замок -->
+                  <line x1="230" y1="48" x2="522" y2="48" stroke="#4338CA" stroke-width="2.6" marker-end="url(#l4-3-dlSolid)" />
+                  <text x="376" y="36" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="800" fill="#4338CA">🔒 держит замок</text>
+
+                  <line x1="230" y1="226" x2="522" y2="226" stroke="#4338CA" stroke-width="2.6" marker-end="url(#l4-3-dlSolid)" />
+                  <text x="376" y="250" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="800" fill="#4338CA">🔒 держит замок</text>
+
+                  <!-- Ждёт крест-накрест -->
+                  <line x1="230" y1="74" x2="524" y2="202" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#l4-3-dlWait)" />
+                  <line x1="230" y1="202" x2="524" y2="74" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#l4-3-dlWait)" />
+
+                  <rect x="284" y="122" width="192" height="30" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.4" />
+                  <text x="380" y="142" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="800" fill="#DC2626">⏳ ждут друг друга</text>
+                </svg>
+              </div>
+
+              <div class="callout fragment">
+                <span class="callout-icon">⏱️</span>
+                <div><strong>Дежурный судья:</strong> через <code class="inline">deadlock_timeout</code> (~<strong>1 сек</strong>) Postgres находит цикл, прерывает одну сессию (Т2) и размораживает Т1!</div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Аналогия двух баранов на узком мостике</strong> (или красная ручка и линейка в школе): никто не хочет уступить первым. В БД это цикл ожиданий.</p>
+              <p>На следующем слайде воспроизведём этот тупик в двух окнах <code>psql</code>.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 07Б: ПРАКТИКА DEADLOCK В ДВУХ ОКНАХ -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker danger">03 · Практика Deadlock в двух окнах</div>
+                <h2 class="slide-title">Пример 5: воспроизводим <code class="inline">Deadlock</code> в <code class="inline">psql</code></h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="code-card">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <span class="code-title">Пример 5 · Выполняй 4 шага строго по очереди</span>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 <pre class="code-pre compact" data-lang="sql">UPDATE lock_accounts SET balance = 1000.00 WHERE id IN (1, 2);
 
 -- [ШАГ 1 · Т1] Захватываем счёт 1 (Алиса)
@@ -3217,20 +3262,17 @@ UPDATE lock_accounts SET balance = balance + 100 WHERE id = 2;
 
 -- [ШАГ 4 · Т2] Замыкаем цикл на счёте 1!
 UPDATE lock_accounts SET balance = balance + 50 WHERE id = 1;</pre>
-                  </div>
+              </div>
 
-                  <div class="console-card error fragment">
-                    <div class="console-head">Ошибка в Терминале 2 через ~1 секунду (Т1 отвиснет!)</div>
-<pre class="console-pre" style="font-size:12px; line-height:1.35; white-space:pre-wrap;">ERROR:  deadlock detected
+              <div class="console-card error fragment">
+                <div class="console-head">Ошибка в Терминале 2 через ~1 секунду (Т1 отвиснет!)</div>
+<pre class="console-pre" style="white-space:pre-wrap;">ERROR:  deadlock detected
 DETAIL:  Process 1842 waits for ShareLock on transaction 815; blocked by process 1819.
 Process 1819 waits for ShareLock on transaction 816; blocked by process 1842.</pre>
-                  </div>
-                </div>
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Аналогия двух баранов на узком мостике</strong> (или красная ручка и линейка в школе): никто не хочет уступить первым. В БД это цикл ожиданий.</p>
-              <p>Проведите опыт вживую: на Шаге 3 Терминал 1 замрёт, а через секунду после Шага 4 Терминал 2 получит <code>ERROR: deadlock detected</code>, после чего Терминал 1 мгновенно разморозится! Не забудьте сделать <code>COMMIT</code> в Т1 и <code>ROLLBACK</code> в Т2.</p>
+              <p><strong>Живой эксперимент:</strong> на Шаге 3 Терминал 1 замрёт, а через секунду после Шага 4 Терминал 2 получит <code>ERROR: deadlock detected</code>, после чего Терминал 1 мгновенно разморозится! Не забудьте сделать <code>COMMIT</code> в Т1 и <code>ROLLBACK</code> в Т2.</p>
             </template>
           </section>
 
@@ -3267,16 +3309,17 @@ Process 1819 waits for ShareLock on transaction 816; blocked by process 1842.</p
                   <div class="cmp-body">
                     <div class="code-card" style="box-shadow:none;">
 <pre class="code-pre compact" data-lang="sql">BEGIN;
--- Сначала берём замки СТРОГО по возрастанию id:
+-- Сначала берём замки по возрастанию id:
 SELECT id FROM lock_accounts
 WHERE id IN (1, 2) ORDER BY id FOR UPDATE;
-
--- Теперь обе строки наши — обновляем в любом порядке!
-UPDATE lock_accounts SET balance = balance - 50 WHERE id = 2;
-UPDATE lock_accounts SET balance = balance + 50 WHERE id = 1;
+-- Обе строки наши — обновляем безопасно:
+UPDATE lock_accounts
+  SET balance = balance - 50 WHERE id = 2;
+UPDATE lock_accounts
+  SET balance = balance + 50 WHERE id = 1;
 COMMIT;</pre>
                     </div>
-                    <p style="font-size:14.2px;">Кто первый схватил меньший <code class="inline">id</code>, тот спокойно проходит весь перевод; второй ждёт миллисекунду и идёт следом. Цикл математически невозможен!</p>
+                    <p>Кто первый схватил меньший <code class="inline">id</code>, тот спокойно проходит весь перевод; второй ждёт миллисекунду и идёт следом. Цикл математически невозможен!</p>
                   </div>
                 </div>
               </div>
@@ -3377,21 +3420,25 @@ WHERE cardinality(pg_blocking_pids(pid)) &gt; 0;
                 </div>
               </div>
 
-              <div class="fragment tab-sync-output" data-tab-group="l4-3-radar" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="tab-sync-output" data-tab-group="l4-3-radar">
                 <div class="tab-pane active" data-pane="r1">
-                  <div class="console-card error">
-                    <div class="console-head">Ошибка в Терминале 2 ровно через 2 секунды</div>
+                  <div class="fragment">
+                    <div class="console-card error">
+                      <div class="console-head">Ошибка в Терминале 2 ровно через 2 секунды</div>
 <pre class="console-pre" style="white-space:pre-wrap;">ERROR:  canceling statement due to lock timeout
 CONTEXT:  while updating tuple (0,3) in relation "lock_accounts"</pre>
+                    </div>
                   </div>
                 </div>
 
                 <div class="tab-pane" data-pane="r2">
-                  <div class="console-card">
-                    <div class="console-head">Ответ PostgreSQL · Точно видно, кто ждёт (1842) и кто виновник ({1819})</div>
-<pre class="console-pre" style="font-size:12px; line-height:1.35;"> waiting_pid | blocked_by_pids | wait_event_type |  wait_event   | state  | waiting_query
--------------+-----------------+-----------------+---------------+--------+-------------------------------
-        1842 | {1819}          | Lock            | transactionid | active | UPDATE lock_accounts SET ...</pre>
+                  <div class="fragment">
+                    <div class="console-card">
+                      <div class="console-head">Ответ PostgreSQL · Точно видно, кто ждёт (1842) и кто виновник ({1819})</div>
+<pre class="console-pre"> waiting_pid | blocked_by_pids | wait_event    | state  | waiting_query
+-------------+-----------------+---------------+--------+--------------------------
+        1842 | {1819}          | transactionid | active | UPDATE lock_accounts ...</pre>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -4000,9 +4047,9 @@ INSERT INTO task4_orders VALUES (1, 'новый');
               <div class="grid-2 fragment">
                 <div class="card-soft">
                   <div class="card-title" style="margin-bottom:4px;">⚡ Поиск по <code class="inline">PK</code> vs по <code class="inline">email</code></div>
-                  <p style="font-size:14px; line-height:1.42;">В <strong>InnoDB</strong> поиск по <code class="inline">id</code> мгновенный (строка прямо в дереве PK), но вторичный индекс делает <strong>2 шага</strong>. В <strong>PG</strong> любой индекс ведёт прямо в Heap по <code class="inline">ctid</code>.</p>
+                  <p>В <strong>InnoDB</strong> поиск по <code class="inline">id</code> мгновенный (строка прямо в дереве PK), но вторичный индекс делает <strong>2 шага</strong>. В <strong>PG</strong> любой индекс ведёт прямо в Heap по <code class="inline">ctid</code>.</p>
                 </div>
-                <div class="callout warn" style="margin:0; font-size:14px;">
+                <div class="callout warn" style="margin:0;">
                   <span class="callout-icon">🧩</span>
                   <div><strong>Ловушка UUID v4 в InnoDB:</strong> случайный <code class="inline">PK</code> постоянно «расталкивает» середину дерева (<em>Page Split</em>). В Heap вставка просто дописывается в свободное место!</div>
                 </div>
@@ -4024,7 +4071,7 @@ INSERT INTO task4_orders VALUES (1, 'новый');
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <p style="font-size:15.5px;">Вставим три строки с <code class="inline">id</code> вразнобой (<code class="inline">500</code>, <code class="inline">10</code>, <code class="inline">250</code>) и посмотрим их реальные физические адреса <code class="inline">ctid</code> без сортировки:</p>
+              <p style="font-size:16.5px;">Вставим три строки с <code class="inline">id</code> вразнобой (<code class="inline">500</code>, <code class="inline">10</code>, <code class="inline">250</code>) и посмотрим их реальные физические адреса <code class="inline">ctid</code> без сортировки:</p>
 
               <div class="grid-55-45" style="flex:1;">
                 <div style="min-width:0; display:flex; flex-direction:column; gap:12px;">
@@ -4105,17 +4152,17 @@ SELECT ctid, id, email, name FROM duel_users;</pre>
                   <text x="154" y="75" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#18181B">Таблица Heap</text>
 
                   <line x1="272" y1="70" x2="430" y2="70" stroke="#4338CA" stroke-width="2.4" marker-end="url(#l4-4-mvccPg)" />
-                  <text x="351" y="61" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#4338CA">новая копия</text>
+                  <text x="351" y="61" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#4338CA">новая копия</text>
 
                   <rect x="438" y="45" width="330" height="50" rx="10" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.8" />
                   <text x="603" y="67" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="800" fill="#18181B">Старая версия (xmax) + Новая версия</text>
-                  <text x="603" y="85" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" fill="#4338CA">ROLLBACK = O(1) · HOT не трогает индексы</text>
+                  <text x="603" y="85" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#4338CA">ROLLBACK = O(1) · HOT не трогает индексы</text>
 
                   <line x1="768" y1="70" x2="862" y2="70" stroke="#4338CA" stroke-width="2.4" marker-end="url(#l4-4-mvccPg)" />
 
                   <rect x="870" y="45" width="212" height="50" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1.8" />
-                  <text x="976" y="68" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="800" fill="#065F46">Autovacuum</text>
-                  <text x="976" y="85" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" fill="#047857">убирает Dead Tuples</text>
+                  <text x="976" y="67" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="800" fill="#065F46">Autovacuum</text>
+                  <text x="976" y="85" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#047857">убирает Dead Tuples</text>
 
                   <!-- MySQL InnoDB -->
                   <rect x="16" y="124" width="1088" height="98" rx="14" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.8" />
@@ -4125,28 +4172,28 @@ SELECT ctid, id, email, name FROM duel_users;</pre>
                   <text x="154" y="189" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#18181B">Кластерный индекс</text>
 
                   <line x1="272" y1="184" x2="430" y2="184" stroke="#D97706" stroke-width="2.4" marker-end="url(#l4-4-mvccMy)" />
-                  <text x="351" y="175" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#92400E">выносит старое</text>
+                  <text x="351" y="175" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#92400E">выносит старое</text>
 
                   <rect x="438" y="159" width="330" height="50" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" />
                   <text x="603" y="181" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="800" fill="#18181B">Отдельный журнал Undo Log</text>
-                  <text x="603" y="199" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" fill="#B45309">Нет Bloat в таблице · Долгий ROLLBACK</text>
+                  <text x="603" y="199" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#B45309">Нет Bloat в таблице · Долгий ROLLBACK</text>
 
                   <line x1="768" y1="184" x2="862" y2="184" stroke="#D97706" stroke-width="2.4" marker-end="url(#l4-4-mvccMy)" />
 
                   <rect x="870" y="159" width="212" height="50" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8" />
-                  <text x="976" y="182" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="800" fill="#92400E">Purge Thread</text>
-                  <text x="976" y="199" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" fill="#B45309">чистит Undo Log</text>
+                  <text x="976" y="181" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="800" fill="#92400E">Purge Thread</text>
+                  <text x="976" y="199" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" fill="#B45309">чистит Undo Log</text>
                 </svg>
               </div>
 
               <div class="grid-2 fragment">
                 <div class="card">
                   <div class="card-title" style="margin-bottom:6px; color:var(--indigo);">🐘 Плюсы и минусы PostgreSQL</div>
-                  <p style="font-size:14.2px; line-height:1.45;"><strong>+</strong> Мгновенный <code class="inline">ROLLBACK</code> любой транзакции.<br /><strong>−</strong> Нужен <code class="inline">VACUUM</code>; без оптимизации <strong>HOT</strong> при переезде <code class="inline">ctid</code> приходится править индексы.</p>
+                  <p><strong>+</strong> Мгновенный <code class="inline">ROLLBACK</code> любой транзакции.<br /><strong>−</strong> Нужен <code class="inline">VACUUM</code>; без оптимизации <strong>HOT</strong> при переезде <code class="inline">ctid</code> приходится править индексы.</p>
                 </div>
                 <div class="card">
                   <div class="card-title" style="margin-bottom:6px; color:var(--amber);">🐬 Плюсы и минусы MySQL/InnoDB</div>
-                  <p style="font-size:14.2px; line-height:1.45;"><strong>+</strong> В таблице нет мёртвых строк и не нужен <code class="inline">VACUUM</code>.<br /><strong>−</strong> Откат большого <code class="inline">UPDATE</code> на 1 млн строк долго переписывает данные обратно по <em>Undo Log</em>.</p>
+                  <p><strong>+</strong> В таблице нет мёртвых строк и не нужен <code class="inline">VACUUM</code>.<br /><strong>−</strong> Откат большого <code class="inline">UPDATE</code> на 1 млн строк долго переписывает данные обратно по <em>Undo Log</em>.</p>
                 </div>
               </div>
             </div>
@@ -4155,31 +4202,29 @@ SELECT ctid, id, email, name FROM duel_users;</pre>
             </template>
           </section>
 
-          <!-- СЛАЙД 05: СЕКРЕТНОЕ ОРУЖИЕ PG — HOT-ОБНОВЛЕНИЯ (ПРИМЕР 2) -->
+          <!-- СЛАЙД 05А: ПРАКТИКА HOT-ОБНОВЛЕНИЙ (ПРИМЕР 2) -->
           <section class="slide">
             <div class="slide-head">
               <div>
-                <div class="slide-kicker">02 · Оптимизация PostgreSQL</div>
-                <h2 class="slide-title">HOT-обновления (<code class="inline">Heap-Only Tuples</code>) и <code class="inline">fillfactor</code></h2>
+                <div class="slide-kicker">02 · Практика HOT · Пример 2</div>
+                <h2 class="slide-title">Проверяем <code class="inline">HOT</code>-обновления в <code class="inline">pg_stat_user_tables</code></h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="grid-55-45" style="flex:1;">
-                <div style="min-width:0; display:flex; flex-direction:column; gap:11px;">
-                  <div class="code-card" data-tab-group="l4-4-hot">
-                    <div class="code-head">
-                      <div class="code-head-left">
-                        <span class="lang-pill sql">SQL</span>
-                        <div class="code-tabs">
-                          <button class="code-tab active" type="button" data-tab="h1">1. Пример 2 · 4 UPDATE</button>
-                          <button class="code-tab" type="button" data-tab="h2">2. Статистика HOT</button>
-                        </div>
-                      </div>
-                      <button class="copy-code-btn" type="button">Копировать</button>
+              <div class="code-card" data-tab-group="l4-4-hot">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <div class="code-tabs">
+                      <button class="code-tab active" type="button" data-tab="h1">1. Пример 2 · 4 UPDATE</button>
+                      <button class="code-tab" type="button" data-tab="h2">2. Статистика HOT</button>
                     </div>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 
-                    <div class="tab-pane active" data-pane="h1">
+                <div class="tab-pane active" data-pane="h1">
 <pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS duel_products;
 CREATE TABLE duel_products (
     id SERIAL PRIMARY KEY, sku TEXT NOT NULL, views INT NOT NULL DEFAULT 0
@@ -4193,9 +4238,9 @@ UPDATE duel_products SET views = views + 1 WHERE id = 1;
 UPDATE duel_products SET views = views + 1 WHERE id = 1;
 -- 1 обновление ИНДЕКСИРОВАННОГО sku -&gt; HOT невозможен!
 UPDATE duel_products SET sku = 'SWORD-02' WHERE id = 1;</pre>
-                    </div>
+                </div>
 
-                    <div class="tab-pane" data-pane="h2">
+                <div class="tab-pane" data-pane="h2">
 <pre class="code-pre" data-lang="sql">-- Сбрасываем буфер статистики для мгновенной проверки
 SELECT pg_stat_force_next_flush();
 
@@ -4205,73 +4250,90 @@ SELECT
     n_tup_hot_upd AS hot_updates
 FROM pg_stat_user_tables
 WHERE relname = 'duel_products';</pre>
-                    </div>
-                  </div>
+                </div>
+              </div>
 
-                  <div class="console-card fragment">
-                    <div class="console-head">Ответ PostgreSQL · 3 из 4 обновлений не тронули индекс!</div>
+              <div class="tab-sync-output" data-tab-group="l4-4-hot">
+                <div class="tab-pane active" data-pane="h1"></div>
+
+                <div class="tab-pane" data-pane="h2">
+                  <div class="fragment">
+                    <div class="console-card">
+                      <div class="console-head">Ответ PostgreSQL · 3 из 4 обновлений не тронули индекс!</div>
 <pre class="console-pre">    relname    | total_updates | hot_updates
 ---------------+---------------+-------------
  duel_products |             4 |           3</pre>
-                  </div>
-                </div>
-
-                <div style="min-width:0; display:flex; flex-direction:column; gap:11px;">
-                  <div class="cmp-card bad" style="flex:1;">
-                    <div class="cmp-head">✗ Как НЕ надо</div>
-                    <div class="cmp-body" style="gap:7px; padding:11px 14px;">
-                      <div class="code-card" style="box-shadow:none;">
-<pre class="code-pre compact" data-lang="sql">-- Лишний индекс на часто меняемый счётчик:
-CREATE INDEX idx_views
-  ON duel_products (views);</pre>
-                      </div>
-                      <p style="font-size:13.8px;">Полностью отключает <strong>HOT</strong> при каждом +1 к просмотрам — нагрузка на диск и раздувание индексов резко растут.</p>
-                    </div>
-                  </div>
-
-                  <div class="cmp-card good" style="flex:1;">
-                    <div class="cmp-head">✓ Как правильно</div>
-                    <div class="cmp-body" style="gap:7px; padding:11px 14px;">
-                      <div class="code-card" style="box-shadow:none;">
-<pre class="code-pre compact" data-lang="sql">-- Оставляем 20% пустого места на странице:
-ALTER TABLE duel_products
-  SET (fillfactor = 80);</pre>
-                      </div>
-                      <p style="font-size:13.8px;">Если обновляемое поле не индексировано и на странице есть место, Postgres ставит короткую стрелку внутри страницы — индексы не трогаются!</p>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Два условия для HOT (Heap-Only Tuple):</strong> 1) ни одна изменяемая колонка не входит ни в один индекс; 2) на той же 8-КБ странице таблицы хватает свободного места для новой версии.</p>
-              <p>Вот почему в PostgreSQL вредно создавать индексы «на всякий случай» на <code>updated_at</code> или счётчики <code>views</code>, а для горячих таблиц полезно ставить <code>fillfactor = 80</code>!</p>
+              <p><strong>Живой эксперимент HOT:</strong> на вкладке 1 трижды обновляем неиндексированное поле <code>views</code> (сработает HOT) и один раз индексированное <code>sku</code> (HOT невозможен). На вкладке 2 сбрасываем статистику и видим точный счётчик: 3 из 4 обновлений обошлись без правки индекса.</p>
             </template>
           </section>
 
-          <!-- СЛАЙД 06: ПРИМЕР 3 (ROLLBACK) И ПРИМЕР 6 (INDEX-ONLY SCAN) -->
+          <!-- СЛАЙД 05Б: КАК НЕ СЛОМАТЬ HOT И FILLFACTOR -->
           <section class="slide">
             <div class="slide-head">
               <div>
-                <div class="slide-kicker">02 · Суперскорость PostgreSQL</div>
-                <h2 class="slide-title">Мгновенный <code class="inline">ROLLBACK</code> и чтение без Heap (<code class="inline">Index-Only Scan</code>)</h2>
+                <div class="slide-kicker">02 · Оптимизация PostgreSQL</div>
+                <h2 class="slide-title">Как не сломать <code class="inline">HOT</code>: лишние индексы и <code class="inline">fillfactor</code></h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="code-card" data-tab-group="l4-4-speed">
+              <p style="font-size:16.5px;">Два условия для <strong>HOT</strong>: изменяемое поле не входит ни в один индекс, а на странице 8 КБ есть свободное место:</p>
+
+              <div class="grid-2" style="flex:1;">
+                <div class="cmp-card bad">
+                  <div class="cmp-head">✗ Как НЕ надо</div>
+                  <div class="cmp-body">
+                    <div class="code-card" style="box-shadow:none;">
+<pre class="code-pre compact" data-lang="sql">-- Лишний индекс на часто меняемый счётчик:
+CREATE INDEX idx_views
+  ON duel_products (views);</pre>
+                    </div>
+                    <p>Полностью отключает <strong>HOT</strong> при каждом +1 к просмотрам — нагрузка на диск и раздувание индексов резко растут.</p>
+                  </div>
+                </div>
+
+                <div class="cmp-card good fragment">
+                  <div class="cmp-head">✓ Как правильно</div>
+                  <div class="cmp-body">
+                    <div class="code-card" style="box-shadow:none;">
+<pre class="code-pre compact" data-lang="sql">-- Оставляем 20% пустого места на странице:
+ALTER TABLE duel_products
+  SET (fillfactor = 80);</pre>
+                    </div>
+                    <p>Если обновляемое поле не индексировано и на странице есть место, Postgres ставит короткую стрелку внутри страницы — индексы не трогаются!</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Практический вывод для продакшена:</strong> не создавайте индексы «на всякий случай» на часто обновляемые поля вроде <code>updated_at</code> или счётчиков <code>views</code>, а для горячих таблиц ставьте <code>fillfactor = 80</code>!</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 06А: СУПЕРСКОРОСТЬ PG · ШАГ 1 ИЗ 2 (ROLLBACK) -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker">02 · Суперскорость PostgreSQL · Шаг 1 из 2</div>
+                <h2 class="slide-title">Пример 3: мгновенный <code class="inline">ROLLBACK</code> 20 000 строк за 0.2 мс</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="code-card">
                 <div class="code-head">
                   <div class="code-head-left">
                     <span class="lang-pill sql">SQL</span>
-                    <div class="code-tabs">
-                      <button class="code-tab active" type="button" data-tab="s1">1. Пример 3 · ROLLBACK 20 000 строк</button>
-                      <button class="code-tab" type="button" data-tab="s2">2. Пример 6 · Index-Only Scan (Heap Fetches: 0)</button>
-                    </div>
+                    <span class="code-title">Замеряем время UPDATE и ROLLBACK на 20 000 строках</span>
                   </div>
                   <button class="copy-code-btn" type="button">Копировать</button>
                 </div>
-
-                <div class="tab-pane active" data-pane="s1">
 <pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS duel_rollback_test;
 CREATE TABLE duel_rollback_test (id INT PRIMARY KEY, val INT NOT NULL);
 INSERT INTO duel_rollback_test SELECT g, 0 FROM generate_series(1, 20000) AS g;
@@ -4281,9 +4343,42 @@ BEGIN;
 UPDATE duel_rollback_test SET val = 999; -- ~35 мс на 20 000 строк
 ROLLBACK;                                -- 0.195 мс! Мгновенно (O(1))!
 -- Выключи таймер: \timing off</pre>
-                </div>
+              </div>
 
-                <div class="tab-pane" data-pane="s2">
+              <div class="console-card fragment">
+                <div class="console-head">Ответ psql · Откат 20 000 строк занял меньше 0.2 миллисекунды!</div>
+<pre class="console-pre">UPDATE 20000   (Time: 34.812 ms)
+ROLLBACK       (Time:  0.195 ms)  &lt;-- В InnoDB откат шёл бы по Undo Log дольше UPDATE!</pre>
+              </div>
+
+              <div class="callout tip fragment">
+                <span class="callout-icon">⚡</span>
+                <div><strong>Почему O(1)?</strong> При <code class="inline">ROLLBACK</code> PostgreSQL просто помечает ID транзакции как отменённый, не переписывая 20 000 строк на диске — старые версии сразу остаются живыми!</div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Доказательство #1:</strong> студенты видят <code>ROLLBACK</code> за <code>0.195 ms</code> — база просто помечает ID транзакции как отменённый, не переписывая 20 000 строк на диске (в отличие от InnoDB, которому нужно проиграть весь <em>Undo Log</em> обратно).</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 06Б: СУПЕРСКОРОСТЬ PG · ШАГ 2 ИЗ 2 (INDEX-ONLY SCAN) -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker">02 · Суперскорость PostgreSQL · Шаг 2 из 2</div>
+                <h2 class="slide-title">Пример 6: чтение без Heap (<code class="inline">Index-Only Scan</code>)</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="code-card">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <span class="code-title">Visibility Map и чтение исключительно из индекса</span>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 <pre class="code-pre compact" data-lang="sql">DROP TABLE IF EXISTS duel_fast_read;
 CREATE TABLE duel_fast_read (id INT PRIMARY KEY, email TEXT NOT NULL);
 INSERT INTO duel_fast_read SELECT g, 'user' || g || '@example.com'
@@ -4294,26 +4389,13 @@ VACUUM ANALYZE duel_fast_read;
 
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT id FROM duel_fast_read WHERE id BETWEEN 1000 AND 1050;</pre>
-                </div>
               </div>
 
-              <div class="fragment tab-sync-output" data-tab-group="l4-4-speed" style="display:flex; flex-direction:column; gap:10px;">
-                <div class="tab-pane active" data-pane="s1">
-                  <div class="console-card">
-                    <div class="console-head">Ответ psql · Откат 20 000 строк занял меньше 0.2 миллисекунды!</div>
-<pre class="console-pre">UPDATE 20000   (Time: 34.812 ms)
-ROLLBACK       (Time:  0.195 ms)  &lt;-- В InnoDB откат шёл бы по Undo Log дольше UPDATE!</pre>
-                  </div>
-                </div>
-
-                <div class="tab-pane" data-pane="s2">
-                  <div class="console-card">
-                    <div class="console-head">Ответ PostgreSQL · EXPLAIN (ANALYZE, BUFFERS)</div>
-<pre class="console-pre" style="font-size:12px; line-height:1.36;">Index Only Scan using duel_fast_read_pkey on duel_fast_read (actual time=0.028..0.041 rows=51)
+              <div class="console-card fragment">
+                <div class="console-head">Ответ PostgreSQL · EXPLAIN (ANALYZE, BUFFERS)</div>
+<pre class="console-pre">Index Only Scan using duel_fast_read_pkey on duel_fast_read
   Index Cond: ((id &gt;= 1000) AND (id &lt;= 1050))
-  Heap Fetches: 0    |    Buffers: shared hit=3    |    Execution Time: 0.068 ms</pre>
-                  </div>
-                </div>
+  Heap Fetches: 0  |  Buffers: shared hit=3  |  Execution Time: 0.068 ms</pre>
               </div>
 
               <div class="callout tip fragment">
@@ -4322,8 +4404,7 @@ ROLLBACK       (Time:  0.195 ms)  &lt;-- В InnoDB откат шёл бы по U
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Два доказательства мощи PostgreSQL:</strong> на вкладке 1 студенты видят <code>ROLLBACK</code> за <code>0.195 ms</code> — база просто помечает ID транзакции как отменённый, не переписывая 20 000 строк на диске.</p>
-              <p>На вкладке 2 отвечаем на вопрос «а как же лишний прыжок в Heap из Раунда 1?» — связка <code>Index Only Scan</code> + <code>VACUUM</code> (заполняющий <em>Visibility Map</em>) даёт <code>Heap Fetches: 0</code> и время <code>0.068 ms</code>!</p>
+              <p><strong>Доказательство #2:</strong> отвечаем на вопрос «а как же лишний прыжок в Heap из Раунда 1?» — связка <code>Index Only Scan</code> + <code>VACUUM</code> (заполняющий <em>Visibility Map</em>) даёт <code>Heap Fetches: 0</code> и время <code>0.068 ms</code>!</p>
             </template>
           </section>
 
@@ -4436,31 +4517,29 @@ COMMIT; -- В PostgreSQL МГНОВЕННО! В InnoDB зависло бы!
             </template>
           </section>
 
-          <!-- СЛАЙД 09: РАУНД 3Б — ТРАНЗАКЦИОННЫЙ DDL И ДИАЛЕКТ MYSQL -->
+          <!-- СЛАЙД 09А: РАУНД 3Б — ТРАНЗАКЦИОННЫЙ DDL -->
           <section class="slide">
             <div class="slide-head">
               <div>
-                <div class="slide-kicker">03 · Раунд 3Б · Миграции и диалект SQL</div>
-                <h2 class="slide-title">Транзакционный DDL («машина времени») и переезд с MySQL</h2>
+                <div class="slide-kicker">03 · Раунд 3Б · Транзакционный DDL</div>
+                <h2 class="slide-title">«Машина времени» PostgreSQL: откат <code class="inline">DROP TABLE</code> и краш-тест MySQL</h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
             <div class="slide-body">
-              <div class="grid-55-45" style="flex:1;">
-                <div style="min-width:0; display:flex; flex-direction:column; gap:11px;">
-                  <div class="code-card" data-tab-group="l4-4-ddl">
-                    <div class="code-head">
-                      <div class="code-head-left">
-                        <span class="lang-pill sql">SQL</span>
-                        <div class="code-tabs">
-                          <button class="code-tab active" type="button" data-tab="d1">1. Пример 5 · Откат DROP TABLE</button>
-                          <button class="code-tab" type="button" data-tab="d2">2. Краш-тест · MySQL-синтаксис</button>
-                        </div>
-                      </div>
-                      <button class="copy-code-btn" type="button">Копировать</button>
+              <div class="code-card" data-tab-group="l4-4-ddl">
+                <div class="code-head">
+                  <div class="code-head-left">
+                    <span class="lang-pill sql">SQL</span>
+                    <div class="code-tabs">
+                      <button class="code-tab active" type="button" data-tab="d1">1. Пример 5 · Откат DROP TABLE</button>
+                      <button class="code-tab" type="button" data-tab="d2">2. Краш-тест · MySQL-синтаксис</button>
                     </div>
+                  </div>
+                  <button class="copy-code-btn" type="button">Копировать</button>
+                </div>
 
-                    <div class="tab-pane active" data-pane="d1">
+                <div class="tab-pane active" data-pane="d1">
 <pre class="code-pre compact" data-lang="sql">-- В MySQL любой DDL (ALTER/DROP) делает неявный COMMIT!
 -- В PostgreSQL можно откатить даже DROP TABLE:
 BEGIN;
@@ -4471,62 +4550,36 @@ DROP TABLE duel_parking;
 ROLLBACK; -- Машина времени сработала!
 
 SELECT * FROM duel_parking ORDER BY id;</pre>
-                    </div>
+                </div>
 
-                    <div class="tab-pane" data-pane="d2">
+                <div class="tab-pane" data-pane="d2">
 <pre class="code-pre" data-lang="sql">-- Попытка выполнить MySQL-стиль в PostgreSQL:
 CREATE TABLE bad_mysql_style (
     id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(100)
 );</pre>
-                    </div>
-                  </div>
+                </div>
+              </div>
 
-                  <div class="fragment tab-sync-output" data-tab-group="l4-4-ddl">
-                    <div class="tab-pane active" data-pane="d1">
-                      <div class="console-card">
-                        <div class="console-head">Ответ PostgreSQL · Таблица и все 3 машины спасены!</div>
+              <div class="tab-sync-output" data-tab-group="l4-4-ddl">
+                <div class="tab-pane active" data-pane="d1">
+                  <div class="fragment">
+                    <div class="console-card">
+                      <div class="console-head">Ответ PostgreSQL · Таблица и все 3 машины спасены!</div>
 <pre class="console-pre">BEGIN / ALTER TABLE / DROP TABLE / ROLLBACK
  id |   car
 ----+----------
  10 | Седан  |  20 | Спорткар  |  30 | Джип</pre>
-                      </div>
-                    </div>
-
-                    <div class="tab-pane" data-pane="d2">
-                      <div class="console-card error">
-                        <div class="console-head">Ошибка PostgreSQL · Стандарт SQL вместо диалекта MySQL</div>
-<pre class="console-pre" style="white-space:pre-wrap;">ERROR:  syntax error at or near "AUTO_INCREMENT"
-LINE 2:     id INT AUTO_INCREMENT PRIMARY KEY,</pre>
-                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div style="min-width:0; display:flex; flex-direction:column; gap:11px;">
-                  <div class="cmp-card bad" style="flex:1;">
-                    <div class="cmp-head">✗ Привычки MySQL (упадёт в PG)</div>
-                    <div class="cmp-body" style="gap:7px; padding:11px 14px;">
-                      <div class="code-card" style="box-shadow:none;">
-<pre class="code-pre compact" data-lang="sql">INSERT INTO `duel_users` (`id`, `email`, `name`)
-VALUES (10, 'bob@example.com', 'Боб 2.0')
-ON DUPLICATE KEY UPDATE `name` = 'Боб 2.0';</pre>
-                      </div>
-                      <p style="font-size:13.5px;">Нет обратных кавычек <code class="inline">`</code>, нет <code class="inline">AUTO_INCREMENT</code> и нет <code class="inline">ON DUPLICATE KEY</code>.</p>
-                    </div>
-                  </div>
-
-                  <div class="cmp-card good" style="flex:1;">
-                    <div class="cmp-head">✓ Идиоматичный PostgreSQL</div>
-                    <div class="cmp-body" style="gap:7px; padding:11px 14px;">
-                      <div class="code-card" style="box-shadow:none;">
-<pre class="code-pre compact" data-lang="sql">INSERT INTO duel_users (id, email, name)
-VALUES (10, 'bob@example.com', 'Боб 2.0')
-ON CONFLICT (id) DO UPDATE
-  SET name = EXCLUDED.name
-RETURNING id, name;</pre>
-                      </div>
-                      <p style="font-size:13.5px;">Стандарт <code class="inline">IDENTITY</code>, <code class="inline">TEXT</code>, <code class="inline">ON CONFLICT</code> и возврат строки через <code class="inline">RETURNING</code> за 1 запрос!</p>
+                <div class="tab-pane" data-pane="d2">
+                  <div class="fragment">
+                    <div class="console-card error">
+                      <div class="console-head">Ошибка PostgreSQL · Стандарт SQL вместо диалекта MySQL</div>
+<pre class="console-pre" style="white-space:pre-wrap;">ERROR:  syntax error at or near "AUTO_INCREMENT"
+LINE 2:     id INT AUTO_INCREMENT PRIMARY KEY,</pre>
                     </div>
                   </div>
                 </div>
@@ -4534,7 +4587,51 @@ RETURNING id, name;</pre>
             </div>
             <template class="slide-notes">
               <p><strong>Магия для деплоя:</strong> представьте миграцию из 5 шагов в пятницу вечером — шаг 4 упал. В MySQL база осталась в полусломанном состоянии, потому что шаги 1–3 уже неявно закоммитились! В PostgreSQL вы оборачиваете миграцию в <code>BEGIN ... COMMIT</code>, и при ошибке на шаге 4 всё откатывается до идеального исходного состояния.</p>
-              <p>На вкладке 2 и карточках справа разберите главные отличия синтаксиса при переезде с MySQL на PostgreSQL.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 09Б: ПЕРЕЕЗД С MYSQL НА POSTGRESQL -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker">03 · Раунд 3Б · Диалект SQL</div>
+                <h2 class="slide-title">Переезд с MySQL на PostgreSQL: частые ловушки синтаксиса</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <p style="font-size:16.5px;">При переносе SQL из MySQL чаще всего спотыкаются о кавычки, автоинкремент и <code class="inline">UPSERT</code>:</p>
+
+              <div class="grid-2" style="flex:1;">
+                <div class="cmp-card bad">
+                  <div class="cmp-head">✗ Привычки MySQL (упадёт в PG)</div>
+                  <div class="cmp-body">
+                    <div class="code-card" style="box-shadow:none;">
+<pre class="code-pre compact" data-lang="sql">INSERT INTO `duel_users` (`id`, `email`, `name`)
+VALUES (10, 'bob@example.com', 'Боб 2.0')
+ON DUPLICATE KEY UPDATE `name` = 'Боб 2.0';</pre>
+                    </div>
+                    <p>Нет обратных кавычек <code class="inline">`</code>, нет <code class="inline">AUTO_INCREMENT</code> и нет <code class="inline">ON DUPLICATE KEY</code>.</p>
+                  </div>
+                </div>
+
+                <div class="cmp-card good fragment">
+                  <div class="cmp-head">✓ Идиоматичный PostgreSQL</div>
+                  <div class="cmp-body">
+                    <div class="code-card" style="box-shadow:none;">
+<pre class="code-pre compact" data-lang="sql">INSERT INTO duel_users (id, email, name)
+VALUES (10, 'bob@example.com', 'Боб 2.0')
+ON CONFLICT (id) DO UPDATE
+  SET name = EXCLUDED.name
+RETURNING id, name;</pre>
+                    </div>
+                    <p>Стандарт <code class="inline">IDENTITY</code>, <code class="inline">TEXT</code>, <code class="inline">ON CONFLICT</code> и возврат строки через <code class="inline">RETURNING</code> за 1 запрос!</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Разбор синтаксиса:</strong> в PostgreSQL для экранирования имён используются двойные кавычки <code>"</code> (и то только при необходимости), для автоинкремента — <code>GENERATED ALWAYS AS IDENTITY</code> или <code>SERIAL</code>, а вместо <code>ON DUPLICATE KEY UPDATE</code> — мощный <code>ON CONFLICT (...) DO UPDATE</code> с <code>RETURNING</code>.</p>
             </template>
           </section>
 
@@ -4578,51 +4675,80 @@ RETURNING id, name;</pre>
             </template>
           </section>
 
-          <!-- СЛАЙД 11: ФИНАЛЬНЫЙ СЧЁТ — СВОДНАЯ ТАБЛИЦА И ВЫБОР СУБД -->
+          <!-- СЛАЙД 11А: ФИНАЛЬНЫЙ СЧЁТ · ЧАСТЬ 1 ИЗ 2 -->
           <section class="slide">
             <div class="slide-head">
               <div>
-                <div class="slide-kicker">04 · Финальный счёт</div>
-                <h2 class="slide-title">Шпаргалка дуэли: PostgreSQL 16 vs MySQL 8 (InnoDB)</h2>
+                <div class="slide-kicker">04 · Финальный счёт · Часть 1 из 2</div>
+                <h2 class="slide-title">Шпаргалка дуэли: хранение, <code class="inline">MVCC</code> и блокировки</h2>
               </div>
               <span class="slide-badge-num"></span>
             </div>
-            <div class="slide-body" style="gap:11px;">
-              <div class="tbl-wrap">
-                <table class="data-tbl" style="font-size:13px;">
+            <div class="slide-body">
+              <div class="tbl-wrap" style="flex:1;">
+                <table class="data-tbl">
                   <thead>
                     <tr>
-                      <th style="width:22%; padding:7px 12px;">Критерий</th>
-                      <th style="width:39%; padding:7px 12px;">PostgreSQL 16</th>
-                      <th style="width:39%; padding:7px 12px;">MySQL 8 (InnoDB)</th>
+                      <th style="width:24%;">Критерий</th>
+                      <th style="width:38%;">PostgreSQL 16</th>
+                      <th style="width:38%;">MySQL 8 (InnoDB)</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><td style="padding:6px 12px;"><strong>Хранение таблицы</strong></td><td style="padding:6px 12px;"><strong>Heap</strong> (куча), индексы хранят <code class="inline">ctid</code></td><td style="padding:6px 12px;"><strong>Clustered Index</strong> (B-Tree по <code class="inline">PK</code>)</td></tr>
-                    <tr><td style="padding:6px 12px;"><strong>Вторичный индекс</strong></td><td style="padding:6px 12px;">1 шаг прямо в Heap (или <code class="inline">Index-Only Scan</code>)</td><td style="padding:6px 12px;">2 шага: вторичный индекс → <code class="inline">PK</code> → строка</td></tr>
-                    <tr><td style="padding:6px 12px;"><strong>MVCC и уборка</strong></td><td style="padding:6px 12px;">Версии в таблице + <strong>Autovacuum</strong> + <strong>HOT</strong></td><td style="padding:6px 12px;">Перезапись на месте + <strong>Undo Log</strong> + Purge</td></tr>
-                    <tr><td style="padding:6px 12px;"><strong>Скорость ROLLBACK</strong></td><td style="padding:6px 12px;"><strong>Мгновенная</strong> — O(1)</td><td style="padding:6px 12px;">Зависит от числа строк (откат по Undo Log)</td></tr>
-                    <tr><td style="padding:6px 12px;"><strong>Изоляция / Gap Locks</strong></td><td style="padding:6px 12px;"><code class="inline">READ COMMITTED</code> · <strong>Gap Locks нет</strong></td><td style="padding:6px 12px;"><code class="inline">REPEATABLE READ</code> · <strong>Gap Locks есть</strong></td></tr>
-                    <tr><td style="padding:6px 12px;"><strong>Транзакционный DDL</strong></td><td style="padding:6px 12px;"><strong>Да</strong> (откат <code class="inline">ALTER</code> / <code class="inline">DROP TABLE</code>)</td><td style="padding:6px 12px;"><strong>Нет</strong> (неявный <code class="inline">COMMIT</code>)</td></tr>
-                    <tr><td style="padding:6px 12px;"><strong>Подключения</strong></td><td style="padding:6px 12px;">Процесс ОС на коннект → нужен <strong>PgBouncer</strong></td><td style="padding:6px 12px;">Лёгкий поток (Thread) — терпит тысячи коннектов</td></tr>
-                    <tr><td style="padding:6px 12px;"><strong>Сильные фишки</strong></td><td style="padding:6px 12px;"><code class="inline">JSONB</code>+GIN, PostGIS, pgvector, сложный SQL</td><td style="padding:6px 12px;">Простые чтения по PK, нет Bloat / Wraparound</td></tr>
+                    <tr><td><strong>Хранение таблицы</strong></td><td><strong>Heap</strong> (куча), индексы хранят <code class="inline">ctid</code></td><td><strong>Clustered Index</strong> (B-Tree по <code class="inline">PK</code>)</td></tr>
+                    <tr><td><strong>Вторичный индекс</strong></td><td>1 шаг прямо в Heap (или <code class="inline">Index-Only Scan</code>)</td><td>2 шага: вторичный индекс → <code class="inline">PK</code> → строка</td></tr>
+                    <tr><td><strong>MVCC и уборка</strong></td><td>Версии в таблице + <strong>Autovacuum</strong> + <strong>HOT</strong></td><td>Перезапись на месте + <strong>Undo Log</strong> + Purge</td></tr>
+                    <tr><td><strong>Скорость ROLLBACK</strong></td><td><strong>Мгновенная</strong> — O(1)</td><td>Зависит от числа строк (откат по Undo Log)</td></tr>
+                    <tr><td><strong>Изоляция / Gap Locks</strong></td><td><code class="inline">READ COMMITTED</code> · <strong>Gap Locks нет</strong></td><td><code class="inline">REPEATABLE READ</code> · <strong>Gap Locks есть</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <template class="slide-notes">
+              <p><strong>Шпаргалка для собеседований (часть 1 из 2):</strong> здесь собраны первые 5 критериев дуэли — хранение данных, вторичные индексы, MVCC, скорость отката и блокировки диапазонов.</p>
+            </template>
+          </section>
+
+          <!-- СЛАЙД 11Б: ФИНАЛЬНЫЙ СЧЁТ · ЧАСТЬ 2 ИЗ 2 -->
+          <section class="slide">
+            <div class="slide-head">
+              <div>
+                <div class="slide-kicker">04 · Финальный счёт · Часть 2 из 2</div>
+                <h2 class="slide-title">Миграции, подключения и как выбрать СУБД</h2>
+              </div>
+              <span class="slide-badge-num"></span>
+            </div>
+            <div class="slide-body">
+              <div class="tbl-wrap">
+                <table class="data-tbl">
+                  <thead>
+                    <tr>
+                      <th style="width:24%;">Критерий</th>
+                      <th style="width:38%;">PostgreSQL 16</th>
+                      <th style="width:38%;">MySQL 8 (InnoDB)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>Транзакционный DDL</strong></td><td><strong>Да</strong> (откат <code class="inline">ALTER</code> / <code class="inline">DROP TABLE</code>)</td><td><strong>Нет</strong> (неявный <code class="inline">COMMIT</code>)</td></tr>
+                    <tr><td><strong>Подключения</strong></td><td>Процесс ОС на коннект → нужен <strong>PgBouncer</strong></td><td>Лёгкий поток (Thread) — терпит тысячи коннектов</td></tr>
+                    <tr><td><strong>Сильные фишки</strong></td><td><code class="inline">JSONB</code>+GIN, PostGIS, pgvector, сложный SQL</td><td>Простые чтения по PK, нет Bloat / Wraparound</td></tr>
                   </tbody>
                 </table>
               </div>
 
               <div class="grid-2 fragment">
-                <div class="callout tip" style="padding:10px 14px; font-size:13.2px;">
+                <div class="callout tip">
                   <span class="callout-icon">🧭</span>
                   <div><strong>Как выбрать:</strong> <strong>PostgreSQL</strong> — стандарт по умолчанию (финтех, аналитика, <code class="inline">JSONB</code>, гео, векторы, безопасные миграции). <strong>MySQL</strong> — если сильная команда и поток простых чтений по <code class="inline">PK</code>.</div>
                 </div>
-                <div class="callout warn" style="padding:10px 14px; font-size:13.2px;">
+                <div class="callout warn">
                   <span class="callout-icon">🔌</span>
                   <div><strong>Собеседование (коннекты):</strong> не открывай 5 000 прямых соединений к PG (процесс на коннект съест RAM!) — ставь пулер <strong>PgBouncer</strong> или <strong>Odyssey</strong>!</div>
                 </div>
               </div>
             </div>
             <template class="slide-notes">
-              <p><strong>Главный слайд для подготовки к собеседованиям:</strong> здесь собраны все 8 архитектурных критериев дуэли. Обратите особое внимание на строку «Подключения» и предупреждение про <strong>PgBouncer</strong> — в Модуле 5 (Урок 5.4) мы поднимем реальный контейнер <code>course_pgbouncer</code> на порту <code>6432</code> и проверим его в бою!</p>
+              <p><strong>Главный слайд для подготовки к собеседованиям (часть 2 из 2):</strong> обратите особое внимание на строку «Подключения» и предупреждение про <strong>PgBouncer</strong> — в Модуле 5 (Урок 5.4) мы поднимем реальный контейнер <code>course_pgbouncer</code> на порту <code>6432</code> и проверим его в бою!</p>
             </template>
           </section>
 
@@ -5196,7 +5322,7 @@ RESET enable_seqscan;
   <!-- ПАНЕЛЬ ЗАМЕТОК ПРЕПОДАВАТЕЛЯ (СКРЫТА ПО УМОЛЧАНИЮ) -->
   <aside class="notes-drawer" id="notesDrawer" aria-label="Заметки преподавателя">
     <div class="notes-head">
-      <span id="notesTitle">Заметки · Урок 1.1 · Слайд 01</span>
+      <span id="notesTitle">Заметки · Урок 4.1 · Слайд 01</span>
       <button class="notes-close" id="notesCloseBtn" type="button" title="Закрыть (N)">×</button>
     </div>
     <div class="notes-body" id="notesBody"></div>
