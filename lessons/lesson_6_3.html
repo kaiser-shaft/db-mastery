@@ -131,7 +131,7 @@
           <span class="code-lang">Bash · Запуск и подключение к ClickHouse</span>
           <button class="copy-btn" type="button">Копировать</button>
         </div>
-        <pre><code class="language-bash">docker compose --profile mod6 up -d
+        <pre><code class="language-bash">docker compose --profile mod6 up -d --wait
 docker exec -it course_clickhouse clickhouse-client \
   -u student --password student_pass -d analytics_db</code></pre>
       </div>

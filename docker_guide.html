@@ -681,7 +681,7 @@
         <div class="picker-step-label">Шаг 1. Запустить PostgreSQL и ClickHouse</div>
         <div class="code-block">
           <div class="code-header"><span class="code-lang">BASH · Запуск mod6</span><button class="copy-btn" type="button">Копировать</button></div>
-          <pre><code class="language-bash">docker compose --profile mod6 up -d</code></pre>
+          <pre><code class="language-bash">docker compose --profile mod6 up -d --wait</code></pre>
         </div>
         <div class="picker-step-label">Шаг 2. Войти в консоли (для итогового Урока 6.5 — 2 окна) или открыть браузер</div>
         <div class="code-block">
@@ -985,7 +985,7 @@
       </div>
       <div class="code-block">
         <div class="code-header"><span class="code-lang">BASH · Модуль 6 (+ ClickHouse OLAP)</span><button class="copy-btn" type="button">Копировать</button></div>
-        <pre><code class="language-bash">docker compose --profile mod6 up -d</code></pre>
+        <pre><code class="language-bash">docker compose --profile mod6 up -d --wait</code></pre>
       </div>
       <div class="code-block">
         <div class="code-header"><span class="code-lang">BASH · Добавить веб-клиент Adminer (:8080)</span><button class="copy-btn" type="button">Копировать</button></div>
@@ -1247,7 +1247,15 @@ LIMIT 5;</code></pre>
           <summary><code>Error response from daemon: container course_... is not running</code> (или <code>No such container</code>)</summary>
           <div class="faq-body">
             <p><strong>Причина:</strong> Контейнер ещё не запущен, стоит на паузе после <code>stop</code> или не включён нужный профиль.</p>
-            <p><strong>Решение:</strong> Подними нужный профиль (например, <code>docker compose up -d</code> для PostgreSQL или <code>docker compose --profile mod6 up -d</code> для ClickHouse) и подожди 5–10 секунд.</p>
+            <p><strong>Решение:</strong> Подними нужный профиль (например, <code>docker compose up -d</code> для PostgreSQL или <code>docker compose --profile mod6 up -d --wait</code> для ClickHouse).</p>
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary><code>Code: 210. DB::NetException: Connection refused (localhost:9000)</code> при запуске ClickHouse</summary>
+          <div class="faq-body">
+            <p><strong>Причина:</strong> При самом первом запуске ClickHouse несколько секунд инициализирует том данных, базу <code>analytics_db</code> и пользователя <code>student</code>. Если запустить <code>clickhouse-client</code> сразу после <code>up -d</code> без флага <code>--wait</code>, порт <code>9000</code> ещё закрыт.</p>
+            <p><strong>Решение:</strong> Запускай с флагом ожидания готовности: <code>docker compose --profile mod6 up -d --wait</code> (или подожди 5–10 секунд и повтори <code>docker exec -it course_clickhouse clickhouse-client ...</code>).</p>
           </div>
         </details>
 

@@ -163,7 +163,7 @@ services:
   # ==========================================================
   # МОДУЛЬ 6 (Уроки 6.3–6.5): Колончатая OLAP-СУБД ClickHouse
   # Веб-интерфейс Play доступен на http://localhost:8123/play
-  # Запуск: docker compose --profile mod6 up -d
+  # Запуск: docker compose --profile mod6 up -d --wait
   # ==========================================================
   clickhouse:
     image: clickhouse/clickhouse-server:latest
@@ -184,6 +184,11 @@ services:
         hard: 262144
     volumes:
       - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client -u student --password student_pass -d analytics_db -q 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - db_net
 

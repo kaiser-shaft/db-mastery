@@ -114,7 +114,7 @@
           <button class="copy-btn" type="button">Копировать</button>
         </div>
         <pre><code class="language-bash"># Запускаем PostgreSQL и ClickHouse одной командой
-docker compose --profile mod6 up -d
+docker compose --profile mod6 up -d --wait
 
 # Окно 1: вход в PostgreSQL (база learning_db)
 docker exec -it course_pg_primary psql -U student -d learning_db

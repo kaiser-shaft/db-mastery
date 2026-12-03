@@ -4519,7 +4519,7 @@ SELECT event_date, title FROM dwh_part.lab_events_2025 ORDER BY event_date;</pre
                 <div>
                   <div class="teaser-tag">Далее · Урок 6.3</div>
                   <div class="teaser-title">Колончатые OLAP-движки и ClickHouse (MergeTree, сжатие и MPP)</div>
-                  <div class="teaser-desc">PostgreSQL хранит строки <strong>построчно</strong> — читая 2 колонки из 50, он всё равно тянет всю строку с диска. В следующем уроке запустим <strong>ClickHouse</strong> (<code class="inline">docker compose --profile mod6 up -d</code>) и разберём колончатое хранение, сжатие, векторизацию и шардирование!</div>
+                  <div class="teaser-desc">PostgreSQL хранит строки <strong>построчно</strong> — читая 2 колонки из 50, он всё равно тянет всю строку с диска. В следующем уроке запустим <strong>ClickHouse</strong> (<code class="inline">docker compose --profile mod6 up -d --wait</code>) и разберём колончатое хранение, сжатие, векторизацию и шардирование!</div>
                 </div>
                 <div style="font-size:38px; flex-shrink:0;">🚀</div>
               </div>
@@ -4799,7 +4799,7 @@ SELECT event_date, title FROM dwh_part.lab_events_2025 ORDER BY event_date;
                 <p class="hero-sub">Перемалываем 2 миллиона строк за 28 миллисекунд: движок <code class="inline">MergeTree</code>, кодеки сжатия, SIMD-векторизация и шардирование.</p>
                 <div class="callout">
                   <span class="callout-icon">⚙️</span>
-                  <div><strong>Среда курса:</strong> <code class="inline">docker compose --profile mod6 up -d</code> · сервис <code class="inline">clickhouse</code> (<code class="inline">course_clickhouse</code>) · БД <code class="inline">analytics_db</code> · юзер <code class="inline">student</code> / <code class="inline">student_pass</code> · порты <code class="inline">8123</code> (Play UI) и <code class="inline">9000</code></div>
+                  <div><strong>Среда курса:</strong> <code class="inline">docker compose --profile mod6 up -d --wait</code> · сервис <code class="inline">clickhouse</code> (<code class="inline">course_clickhouse</code>) · БД <code class="inline">analytics_db</code> · юзер <code class="inline">student</code> / <code class="inline">student_pass</code> · порты <code class="inline">8123</code> (Play UI) и <code class="inline">9000</code></div>
                 </div>
               </div>
 
@@ -4914,7 +4914,7 @@ SELECT event_date, title FROM dwh_part.lab_events_2025 ORDER BY event_date;
 
                 <div class="tab-pane active" data-pane="t1">
 <pre class="code-pre" data-lang="bash"># Поднимаем профиль mod6 (ClickHouse + базовый pg_primary)
-docker compose --profile mod6 up -d
+docker compose --profile mod6 up -d --wait
 
 # Подключаемся консольным клиентом в analytics_db
 docker exec -it course_clickhouse clickhouse-client \
@@ -5934,7 +5934,7 @@ ORDER BY total_revenue DESC;</pre>
 -- Урок 6.3: Колончатое хранение и OLAP-движки (ClickHouse):
 --           сжатие, векторизация и основы MPP/шардирования
 -- Среда курса: сервис clickhouse (course_clickhouse) | БД analytics_db | юзер student
--- Запуск:      docker compose --profile mod6 up -d
+-- Запуск:      docker compose --profile mod6 up -d --wait
 -- Подключение: docker exec -it course_clickhouse clickhouse-client -u student --password student_pass -d analytics_db
 -- Play UI:     http://localhost:8123/play
 -- =====================================================================
@@ -7736,7 +7736,7 @@ ORDER BY e.grade;
                 <p class="hero-sub">Собираем сквозной боевой контур данных: от живой кассы с историей <code class="inline">SCD Type 2</code> до колончатой витрины и сверки <code class="inline">Data Quality</code>.</p>
                 <div class="callout">
                   <span class="callout-icon">⚙️</span>
-                  <div><strong>Среда проекта:</strong> <code class="inline">docker compose --profile mod6 up -d</code> · сеть <code class="inline">db_net</code> · <code class="inline">pg_primary:5432</code> (<code class="inline">learning_db</code>) + <code class="inline">clickhouse:8123/9000</code> (<code class="inline">analytics_db</code>) · <code class="inline">student</code> / <code class="inline">student_pass</code></div>
+                  <div><strong>Среда проекта:</strong> <code class="inline">docker compose --profile mod6 up -d --wait</code> · сеть <code class="inline">db_net</code> · <code class="inline">pg_primary:5432</code> (<code class="inline">learning_db</code>) + <code class="inline">clickhouse:8123/9000</code> (<code class="inline">analytics_db</code>) · <code class="inline">student</code> / <code class="inline">student_pass</code></div>
                 </div>
               </div>
 
@@ -7860,7 +7860,7 @@ ORDER BY e.grade;
 
                 <div class="tab-pane active" data-pane="t1">
 <pre class="code-pre" data-lang="bash"># Поднимаем PostgreSQL и ClickHouse одной командой (сеть db_net)
-docker compose --profile mod6 up -d
+docker compose --profile mod6 up -d --wait
 
 # Окно 1: вход в PostgreSQL (база learning_db)
 docker compose exec -it pg_primary psql -U student -d learning_db
@@ -8843,7 +8843,7 @@ FROM lab_daily_clicks_agg GROUP BY click_date, page ORDER BY total_clicks DESC;
 
           <script type="text/plain" class="lesson-sql">-- =====================================================================
 -- Урок 6.5: Итоговый проект — сквозной контур OLTP (PostgreSQL) -> ELT -> OLAP (ClickHouse)
--- Запуск среды: docker compose --profile mod6 up -d
+-- Запуск среды: docker compose --profile mod6 up -d --wait
 -- Окно 1 (PG):  docker compose exec -it pg_primary psql -U student -d learning_db
 -- Окно 2 (CH):  docker exec -it course_clickhouse clickhouse-client -u student --password student_pass -d analytics_db
 -- =====================================================================
