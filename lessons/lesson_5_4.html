@@ -212,7 +212,7 @@ docker exec course_pg_primary psql -U student -d learning_db \
 
       <h3>Практика 2: Включаем архивирование WAL и делаем базовый снимок для PITR</h3>
       <p>
-        Загляни в наш <code>docker-compose.yaml</code> в блок <code>pg_primary</code> — там специально для Урока 5.4 уже подготовлены 4 закомментированные строки! Раскомментируй их (убери символ <code>#</code> в начале этих 4 строк):
+        Загляни в наш <code>docker-compose.yaml</code> в блок <code>pg_primary</code> — там специально для Урока 5.4 уже подготовлены 4 закомментированные строки! Раскомментируй их (убери символ <code>#</code> и пробел после него, если он есть, чтобы сохранился отступ в 6 пробелов):
       </p>
 
       <div class="code-block">
@@ -239,7 +239,7 @@ docker exec course_pg_primary psql -U student -d learning_db \
 docker compose up -d pg_primary
 
 # 2. Делаем физический базовый бэкап в /backups/base_pitr
-docker exec course_pg_primary bash -c "
+docker exec -u postgres course_pg_primary bash -c "
   rm -rf /backups/base_pitr &amp;&amp;
   pg_basebackup -U student -D /backups/base_pitr -Ft -z -P
 "
