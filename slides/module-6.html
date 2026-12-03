@@ -5343,12 +5343,12 @@ GROUP BY city ORDER BY total_revenue DESC;</pre>
               <div class="fragment tab-sync-output" data-tab-group="l6-3-idx">
                 <div class="tab-pane active" data-pane="i1">
                   <div class="console-card">
-                    <div class="console-head">Ответ ClickHouse · Сравнение прочитанных гранул (63/246 vs 246/246)</div>
+                    <div class="console-head">Ответ ClickHouse · Секция PrimaryKey (63/246 vs 246/246 гранул)</div>
 <pre class="console-pre" style="font-size:12px; line-height:1.34;">-- Запрос А (WHERE city = 'Алматы'):
-PrimaryKey | Keys: city | Parts: 3/3 | Granules: 63/246   &lt;-- прочитал только 25% гранул!
+PrimaryKey | Keys: city | Parts: 4/6 | Granules: 63/246   &lt;-- прочитал только ~25% гранул! (binary search)
 
 -- Запрос Б (WHERE category = 'Мерч'):
-PrimaryKey | Condition: true | Parts: 3/3 | Granules: 246/246  &lt;-- пришлось читать 100% гранул!</pre>
+PrimaryKey | Condition: true | Parts: 6/6 | Granules: 246/246  &lt;-- пришлось читать 100% гранул!</pre>
                   </div>
                 </div>
 

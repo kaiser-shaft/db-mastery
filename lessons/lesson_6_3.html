@@ -410,24 +410,63 @@ WHERE category = 'Мерч';</code></pre>
       </div>
 
       <div class="output-block">
-        <div class="output-label">Ответ ClickHouse (сравнение Granules)</div>
+        <div class="output-label">Ответ ClickHouse (сравнение PrimaryKey и Granules)</div>
         <pre>-- Запрос А (WHERE city = 'Алматы'):
-ReadFromMergeTree (analytics_db.sales_opt)
-Indexes:
-  PrimaryKey
-    Keys: city
-    Condition: (city in ['Алматы', 'Алматы'])
-    Parts: 3/3
-    Granules: 63/246          &lt;-- прочитал только 25% гранул!
+Expression ((Project names + Projection))
+  Aggregating
+    Expression (Before GROUP BY)
+      Expression ((WHERE + Change column names to column identifiers))
+        ReadFromMergeTree (analytics_db.sales_opt)
+        Indexes:
+          MinMax
+            Condition: true
+            Parts: 6/6
+            Granules: 246/246
+          Partition
+            Condition: true
+            Parts: 6/6
+            Granules: 246/246
+          PrimaryKey
+            Keys:
+              city
+            Condition: (city in ['Алматы', 'Алматы'])
+            Parts: 4/6
+            Granules: 63/246          &lt;-- прочитал только ~25% гранул!
+            Search Algorithm: binary search
+          Ranges: 4
 
 -- Запрос Б (WHERE category = 'Мерч'):
-ReadFromMergeTree (analytics_db.sales_opt)
-Indexes:
-  PrimaryKey
-    Condition: true
-    Parts: 3/3
-    Granules: 246/246         &lt;-- пришлось читать 100% гранул!</pre>
+Expression ((Project names + Projection))
+  Aggregating
+    Expression (Before GROUP BY)
+      Expression ((WHERE + Change column names to column identifiers))
+        ReadFromMergeTree (analytics_db.sales_opt)
+        Indexes:
+          MinMax
+            Condition: true
+            Parts: 6/6
+            Granules: 246/246
+          Partition
+            Condition: true
+            Parts: 6/6
+            Granules: 246/246
+          PrimaryKey
+            Condition: true
+            Parts: 6/6
+            Granules: 246/246         &lt;-- пришлось читать 100% гранул!
+          Ranges: 6</pre>
       </div>
+
+      <aside class="callout tip">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <div class="callout-body">
+          <strong>Почему <code>Parts</code> может отличаться (например, <code>4/6</code> вместо <code>3/3</code>)?</strong> Параллельная вставка <code>INSERT ... SELECT</code> создаёт по несколько кусков (parts) на каждую партицию, пока фоновый <code>MergeTree</code> не сольёт их в один. Часть кусков при этом вообще не содержит <code>'Алматы'</code>, поэтому <code>PrimaryKey</code> отбрасывает их целиком. Точное число <code>Parts</code> и <code>Ranges</code> зависит от состояния фоновых слияний — главное, что в секции <code>PrimaryKey</code> число <code>Granules</code> падает примерно в 4 раза (<code>63/246</code> против <code>246/246</code>). Секции <code>MinMax</code> и <code>Partition</code> при этом показывают <code>Condition: true</code>, так как в запросе нет фильтра по ключу партиционирования <code>sale_date</code>.
+        </div>
+      </aside>
 
       <h3>Пример 5. Векторная аналитика: точный 95-й перцентиль и уникальные суммы по 2 млн строк</h3>
       <p>
