@@ -6053,6 +6053,10 @@ SELECT * FROM my_cart;</pre>
 <pre class="console-pre">ERROR:  relation "my_cart" does not exist
 LINE 1: SELECT * FROM my_cart;</pre>
                   </div>
+
+                  <div class="callout tip" style="padding:9px 12px; font-size:12.5px;">
+                    <div><strong>Куда вводить:</strong> откройте <code class="inline">psql</code> к PgBouncer (<code class="inline">docker exec -it -e PGPASSWORD=student_pass course_pg_primary psql -h pgbouncer -p 5432 -U student -d learning_db</code>). Между <code class="inline">INSERT</code> и <code class="inline">SELECT</code> выполните любой запрос из второго терминала, чтобы пул переключил <code class="inline">pg_backend_pid()</code>.</div>
+                  </div>
                 </div>
 
                 <div style="display:flex; flex-direction:column; gap:11px;">
@@ -6087,6 +6091,7 @@ COMMIT;</pre>
             </div>
             <template class="slide-notes">
               <p><strong>Главный источник «необъяснимых» багов после внедрения PgBouncer:</strong> разработчики привыкли делать <code>SET search_path</code> или <code>CREATE TEMP TABLE</code> без транзакции. В <code>transaction</code> pooling после каждого <code>COMMIT</code> клиент может попасть на другой процесс <code>pg_backend_pid()</code> — и его временная таблица исчезнет, а чужой клиент унаследует его <code>SET</code>!</p>
+              <p><strong>Как показать вживую:</strong> откройте интерактивный <code>psql</code> через PgBouncer (<code>docker exec -it -e PGPASSWORD=student_pass course_pg_primary psql -h pgbouncer -p 5432 -U student -d learning_db</code>). Выполните <code>CREATE TEMP TABLE my_cart ...</code> и <code>INSERT</code>, затем во втором терминале запустите <code>docker exec -e PGPASSWORD=student_pass course_pg_primary psql -h pgbouncer -p 5432 -U student -d learning_db -c "SELECT pg_backend_pid();"</code> и вернитесь к <code>SELECT * FROM my_cart;</code>.</p>
               <p>Зафиксируйте двойное противоядие: <code>SET LOCAL</code> + <code>ON COMMIT DROP</code> внутри <code>BEGIN ... COMMIT</code> (именно это будет в Задаче 4 практикума).</p>
             </template>
           </section>

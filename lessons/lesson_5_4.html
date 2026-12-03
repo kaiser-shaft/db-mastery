@@ -584,6 +584,17 @@ wait</code></pre>
         Давай поймаем эту ошибку вживую: создадим временную таблицу вне транзакции (автокоммит!), параллельно «пошевелим» пул другим запросом и попробуем прочитать её.
       </p>
 
+      <aside class="callout tip">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <div class="callout-body">
+          <strong>Куда вводить код?</strong> Открой интерактивный <code>psql</code> к PgBouncer в первом терминале:
+          <br /><code>docker exec -it -e PGPASSWORD=student_pass course_pg_primary psql -h pgbouncer -p 5432 -U student -d learning_db</code>
+          <br />И вводи SQL-запросы ниже прямо в приглашении <code>learning_db=&gt;</code>.
+        </div>
+      </aside>
+
       <div class="code-block">
         <div class="code-header">
           <span class="code-lang">SQL · Опасный паттерн в PgBouncer (transaction mode)</span>
@@ -597,6 +608,15 @@ INSERT INTO my_cart VALUES ('Кроссовки');
 
 -- Транзакция 2: пытаемся прочитать свою временную таблицу на другом backend!
 SELECT * FROM my_cart;</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">Bash · Во втором терминале (чтобы пул переключил backend между INSERT и SELECT)</span>
+          <button class="copy-btn" type="button">Копировать</button>
+        </div>
+        <pre><code class="language-bash">docker exec -e PGPASSWORD=student_pass course_pg_primary \
+  psql -h pgbouncer -p 5432 -U student -d learning_db -c "SELECT pg_backend_pid();"</code></pre>
       </div>
 
       <div class="error-block">
