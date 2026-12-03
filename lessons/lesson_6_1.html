@@ -505,6 +505,15 @@ CREATE TABLE dwh_star.fact_sales (
 );</code></pre>
       </div>
 
+      <aside class="callout tip">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <div class="callout-body">
+          <strong>Про <code>SERIAL</code> и суррогатные ключи в продакшене:</strong> В справочниках (<code>dim_product</code>, <code>dim_customer</code>) взят <code>SERIAL</code> (<code>INT</code>, до ~2,1 млрд), а в таблице фактов (<code>fact_sales</code>) — <code>BIGSERIAL</code> (<code>BIGINT</code>), потому что фактов в разы больше. В учебном примере используется <code>SERIAL</code> ради краткости, но в современном PostgreSQL (10+) в продакшене лучше писать по стандарту SQL: <code>INT GENERATED ALWAYS AS IDENTITY</code> и <code>BIGINT GENERATED ALWAYS AS IDENTITY</code> (как в уроке 2.1). А в распределённых DWH (ClickHouse, BigQuery, Snowflake, dbt) вместо автоинкремента часто используют детерминированный хэш от бизнес-ключа, чтобы не зависеть от общего счётчика.
+        </div>
+      </aside>
+
       <h3>Пример 4. Ловушка порядка загрузки и наполнение «Звезды»</h3>
       <p>
         Новички часто пытаются сначала загрузить данные в таблицу фактов, а справочники заполнить «потом». Давай посмотрим, как <code>PostgreSQL</code> мгновенно пресечёт такую попытку:
