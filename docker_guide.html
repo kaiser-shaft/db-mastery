@@ -572,7 +572,7 @@
         </div>
         <div class="code-block">
           <div class="code-header"><span class="code-lang">BASH · Окно 2: MySQL 8.4 (выход: exit)</span><button class="copy-btn" type="button">Копировать</button></div>
-          <pre><code class="language-bash">docker exec -it course_mysql_innodb mysql -u student -pstudent_pass learning_db</code></pre>
+          <pre><code class="language-bash">docker exec -it course_mysql_innodb mysql --default-character-set=utf8mb4 -u student -pstudent_pass learning_db</code></pre>
         </div>
       </div>
 
@@ -1035,7 +1035,7 @@
       </div>
       <div class="code-block">
         <div class="code-header"><span class="code-lang">BASH · MySQL 8.4 InnoDB (Модуль 4)</span><button class="copy-btn" type="button">Копировать</button></div>
-        <pre><code class="language-bash">docker exec -it course_mysql_innodb mysql -u student -pstudent_pass learning_db</code></pre>
+        <pre><code class="language-bash">docker exec -it course_mysql_innodb mysql --default-character-set=utf8mb4 -u student -pstudent_pass learning_db</code></pre>
       </div>
       <div class="code-block">
         <div class="code-header"><span class="code-lang">BASH · ClickHouse CLI (Модуль 6)</span><button class="copy-btn" type="button">Копировать</button></div>
@@ -1091,7 +1091,7 @@
 
       <div class="code-block">
         <div class="code-header"><span class="code-lang">BASH · 4. MySQL 8.4 InnoDB (Mod 4)</span><button class="copy-btn" type="button">Копировать</button></div>
-        <pre><code class="language-bash">docker exec course_mysql_innodb mysql -u student -pstudent_pass learning_db -e "SELECT VERSION(), @@default_storage_engine;"</code></pre>
+        <pre><code class="language-bash">docker exec course_mysql_innodb mysql --default-character-set=utf8mb4 -u student -pstudent_pass learning_db -e "SELECT VERSION(), @@default_storage_engine;"</code></pre>
       </div>
       <div class="output-block">
         <div class="output-label">Ожидается</div>

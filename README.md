@@ -78,7 +78,7 @@ docker compose --profile all down -v
 docker exec -i course_pg_primary psql -U student -d learning_db < practice/module_1/init.sql
 
 # MySQL 8.4 (модуль 4)
-docker exec -i course_mysql_innodb mysql -u student -pstudent_pass learning_db < practice/module_4/init_mysql.sql
+docker exec -i course_mysql_innodb mysql --default-character-set=utf8mb4 -u student -pstudent_pass learning_db < practice/module_4/init_mysql.sql
 
 # ClickHouse (модуль 6)
 docker exec -i course_clickhouse clickhouse-client -u student --password student_pass -d analytics_db --multiquery < practice/module_6/init_clickhouse.sql
@@ -88,7 +88,7 @@ docker exec -i course_clickhouse clickhouse-client -u student --password student
 
 ```bash
 docker exec -it course_pg_primary psql -U student -d learning_db
-docker exec -it course_mysql_innodb mysql -u student -pstudent_pass learning_db
+docker exec -it course_mysql_innodb mysql --default-character-set=utf8mb4 -u student -pstudent_pass learning_db
 docker exec -it course_clickhouse clickhouse-client -u student --password student_pass -d analytics_db
 ```
 

@@ -5315,7 +5315,7 @@ INSERT INTO task4_orders VALUES (1, 'новый');
             </div>
             <template class="slide-notes">
               <p><strong>Финальная битва Модуля 4:</strong> сразу снимите «религиозный» накал — обе СУБД великолепны и держат крупнейшие сервисы мира. Наша задача как инженеров — понимать, <strong>как они устроены внутри</strong>, чтобы выбирать осознанно.</p>
-              <p>Все SQL-эксперименты урока выполняются в <code>pg_primary</code> (<code>docker compose exec -it pg_primary psql -U student -d learning_db</code>). При желании студенты могут поднять и <code>mysql_innodb</code> командой <code>docker compose --profile mod4 up -d</code> (подключение: <code>docker exec -it course_mysql_innodb mysql -u student -pstudent_pass learning_db</code>).</p>
+              <p>Все SQL-эксперименты урока выполняются в <code>pg_primary</code> (<code>docker compose exec -it pg_primary psql -U student -d learning_db</code>). При желании студенты могут поднять и <code>mysql_innodb</code> командой <code>docker compose --profile mod4 up -d</code> (подключение: <code>docker exec -it course_mysql_innodb mysql --default-character-set=utf8mb4 -u student -pstudent_pass learning_db</code>).</p>
             </template>
           </section>
 
@@ -6353,7 +6353,7 @@ RESET enable_seqscan;</pre>
 --   PostgreSQL 16: docker compose exec -it pg_primary psql -U student -d learning_db
 --   MySQL 8.4 (опционально):
 --     docker compose --profile mod4 up -d
---     docker exec -it course_mysql_innodb mysql -u student -pstudent_pass learning_db
+--     docker exec -it course_mysql_innodb mysql --default-character-set=utf8mb4 -u student -pstudent_pass learning_db
 -- =====================================================================
 
 -- === Пример 1: Вставка id вразнобой и осмотр физического адреса ctid (Heap) ===

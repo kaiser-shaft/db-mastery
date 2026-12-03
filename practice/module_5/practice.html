@@ -1565,14 +1565,14 @@ $jobs | Wait-Job | Remove-Job</code></pre>
               <div class="code-header"><span class="code-lang"><span class="node-pill node-host">Шаг 1 · Host Bash</span> Перезапуск Primary с archive_mode=on + права на /backups/wal</span><button class="copy-btn" type="button">Копировать</button></div>
               <pre><code class="language-bash"># Предварительно раскомментируй 4 строки archive_mode / archive_command в docker-compose.yaml!
 docker compose up -d pg_primary
-docker exec course_pg_primary bash -c "mkdir -p /backups/wal &amp;&amp; chown -R postgres:postgres /backups"</code></pre>
+docker exec course_pg_primary bash -c "mkdir -p /backups/wal &amp;&amp; rm -rf /backups/wal/* &amp;&amp; chown -R postgres:postgres /backups"</code></pre>
             </div>
 
             <div class="code-block">
               <div class="code-header"><span class="code-lang"><span class="node-pill node-host">Шаг 2 · Host Bash</span> Физический базовый бэкап (pg_basebackup -Ft -z)</span><button class="copy-btn" type="button">Копировать</button></div>
               <pre><code class="language-bash">docker exec -u postgres course_pg_primary bash -c "
   rm -rf /backups/base_pitr &amp;&amp;
-  pg_basebackup -U student -D /backups/base_pitr -Ft -z -P
+  pg_basebackup -U student -D /backups/base_pitr -Ft -z -c fast -P
 "
 # Проверяем, что base.tar.gz создан (на хосте ./backups/base_pitr имеет права 0700 от postgres — это норма):
 docker exec course_pg_primary ls -lh /backups/base_pitr</code></pre>

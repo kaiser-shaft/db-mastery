@@ -66,6 +66,7 @@ services:
     profiles: ["mod4", "all"]
     restart: unless-stopped
     environment:
+      LANG: C.utf8
       MYSQL_ROOT_PASSWORD: root_pass
       MYSQL_DATABASE: learning_db
       MYSQL_USER: student

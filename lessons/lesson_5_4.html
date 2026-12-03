@@ -245,7 +245,7 @@ docker exec course_pg_primary psql -U student -d learning_db \
         </div>
         <pre><code class="language-bash">docker exec -u postgres course_pg_primary bash -c "
   rm -rf /backups/base_pitr &amp;&amp;
-  pg_basebackup -U student -D /backups/base_pitr -Ft -z -P
+  pg_basebackup -U student -D /backups/base_pitr -Ft -z -c fast -P
 "
 docker exec course_pg_primary ls -lh /backups/base_pitr</code></pre>
       </div>

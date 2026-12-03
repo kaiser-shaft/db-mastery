@@ -739,15 +739,17 @@ GROUP BY city_name ORDER BY feb_revenue DESC;</code></pre>
           </div>
         </div>
         <p class="task-desc">
-          Пройди 3 обязательных операции обслуживания партиционированной таблицы <code>m6_part.fact_sales_part</code>:
+          Пройди 4 обязательных шага обслуживания партиционированной таблицы <code>m6_part.fact_sales_part</code>:
           1) попробуй вставить продажу за <code>'2026-04-05'</code> и поймай ошибку <code>no partition of relation found for row</code>;
-          2) создай апрельскую партицию <code>fact_sales_2026_04</code> и страховочную <code>fact_sales_default</code> (<code>DEFAULT</code>), затем повтори вставку;
-          3) отцепи январь без блокировки читателей командой <code>DETACH PARTITION ... CONCURRENTLY</code> (вне транзакции!) и убедись, что 31 000 строк января остались целы в самостоятельной архивной таблице.
+          2) создай апрельскую партицию <code>fact_sales_2026_04</code> и повтори вставку;
+          3) отцепи январь без блокировки читателей командой <code>DETACH PARTITION ... CONCURRENTLY</code> (вне транзакции!) и убедись, что 31 000 строк января остались целы в самостоятельной архивной таблице;
+          4) создай страховочную партицию <code>fact_sales_default</code> (<code>DEFAULT</code>) уже после <code>DETACH ... CONCURRENTLY</code>.
         </p>
         <div class="observe-box">
           <div class="observe-title">Проверь себя</div>
           <ul>
             <li>Почему <code>DETACH PARTITION</code> на 100 млн строк выполняется за миллисекунды, в отличие от <code>DELETE WHERE sale_date &lt; ...</code>?</li>
+            <li>Почему в PostgreSQL нельзя выполнить <code>DETACH PARTITION ... CONCURRENTLY</code>, если у таблицы уже создана <code>DEFAULT</code>-партиция?</li>
             <li>Если захочешь вернуть январь перед следующим заданием, просто выполни <code>ATTACH PARTITION</code> (показано в шаге <code>↺ Cleanup</code>).</li>
           </ul>
         </div>
@@ -755,26 +757,28 @@ GROUP BY city_name ORDER BY feb_revenue DESC;</code></pre>
           <summary>Показать пошаговое решение + возврат партиции</summary>
           <div class="step-flow">
             <div class="code-block">
-              <div class="code-header"><span class="code-lang"><span class="db-pill db-pg">PostgreSQL</span> 1) Ошибка 1 апреля → Создание 2026_04 + DEFAULT → 2) DETACH CONCURRENTLY</span><button class="copy-btn" type="button">Копировать</button></div>
+              <div class="code-header"><span class="code-lang"><span class="db-pill db-pg">PostgreSQL</span> 1) Ошибка 1 апреля → 2) Создание 2026_04 → 3) DETACH CONCURRENTLY → 4) DEFAULT</span><button class="copy-btn" type="button">Копировать</button></div>
               <pre><code class="language-sql">-- 1. Упадёт: no partition of relation found for row
 INSERT INTO m6_part.fact_sales_part (sale_date, city_name, category, qty, total_amount)
 VALUES ('2026-04-05', 'Алматы', 'Мерч', 2, 44000.00);
 
--- 2. Добавляем апрель и страховку DEFAULT
+-- 2. Добавляем апрель и повторяем вставку
 CREATE TABLE m6_part.fact_sales_2026_04
     PARTITION OF m6_part.fact_sales_part FOR VALUES FROM ('2026-04-01') TO ('2026-05-01');
-CREATE TABLE m6_part.fact_sales_default
-    PARTITION OF m6_part.fact_sales_part DEFAULT;
 
 INSERT INTO m6_part.fact_sales_part (sale_date, city_name, category, qty, total_amount)
 VALUES ('2026-04-05', 'Алматы', 'Мерч', 2, 44000.00);
 
--- 3. Мгновенная архивация января (выполнять вне BEGIN ... COMMIT!)
+-- 3. Мгновенная архивация января (выполнять вне BEGIN ... COMMIT и ДО создания DEFAULT-партиции!)
 ALTER TABLE m6_part.fact_sales_part
     DETACH PARTITION m6_part.fact_sales_2026_01 CONCURRENTLY;
 
 SELECT tableoid::regclass AS part, COUNT(*) FROM m6_part.fact_sales_part GROUP BY tableoid ORDER BY part;
-SELECT COUNT(*) AS archived_jan_rows FROM m6_part.fact_sales_2026_01;</code></pre>
+SELECT COUNT(*) AS archived_jan_rows FROM m6_part.fact_sales_2026_01;
+
+-- 4. Создаём страховочную DEFAULT-партицию для неожиданных дат
+CREATE TABLE m6_part.fact_sales_default
+    PARTITION OF m6_part.fact_sales_part DEFAULT;</code></pre>
             </div>
 
             <div class="code-block cleanup-code">

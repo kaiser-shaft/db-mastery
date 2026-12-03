@@ -124,7 +124,7 @@ docker compose --profile mod4 up -d
 docker exec -i course_pg_primary psql -U student -d learning_db &lt; practice/module_4/init.sql
 
 # 3. Загрузка таблиц дуэли в MySQL 8.4 (перед Уроком 4.4; старт MySQL ~15–20 сек)
-docker exec -i course_mysql_innodb mysql -u student -pstudent_pass learning_db &lt; practice/module_4/init_mysql.sql</code></pre>
+docker exec -i course_mysql_innodb mysql --default-character-set=utf8mb4 -u student -pstudent_pass learning_db &lt; practice/module_4/init_mysql.sql</code></pre>
       </div>
 
       <div class="code-block">
@@ -134,7 +134,7 @@ docker exec -i course_mysql_innodb mysql -u student -pstudent_pass learning_db &
         </div>
         <pre><code class="language-powershell">docker compose --profile mod4 up -d
 Get-Content practice/module_4/init.sql -Raw | docker exec -i course_pg_primary psql -U student -d learning_db
-Get-Content practice/module_4/init_mysql.sql -Raw | docker exec -i course_mysql_innodb mysql -u student -pstudent_pass learning_db</code></pre>
+Get-Content practice/module_4/init_mysql.sql -Raw | docker exec -i course_mysql_innodb mysql --default-character-set=utf8mb4 -u student -pstudent_pass learning_db</code></pre>
       </div>
 
       <h3>Шаг 2. Открой два окна терминала рядом</h3>
@@ -147,7 +147,7 @@ Get-Content practice/module_4/init_mysql.sql -Raw | docker exec -i course_mysql_
 docker exec -it course_pg_primary psql -U student -d learning_db
 
 # Консоль MySQL 8.4 InnoDB (выход: exit; для Урока 4.4)
-docker exec -it course_mysql_innodb mysql -u student -pstudent_pass learning_db</code></pre>
+docker exec -it course_mysql_innodb mysql --default-character-set=utf8mb4 -u student -pstudent_pass learning_db</code></pre>
       </div>
 
       <details class="data-preview" style="margin-top: 0.75rem;">

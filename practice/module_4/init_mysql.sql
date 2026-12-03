@@ -14,10 +14,10 @@
 --     docker compose --profile mod4 up -d
 --
 --   Linux / macOS / Git Bash:
---     docker exec -i course_mysql_innodb mysql -u student -pstudent_pass learning_db < practice/module_4/init_mysql.sql
+--     docker exec -i course_mysql_innodb mysql --default-character-set=utf8mb4 -u student -pstudent_pass learning_db < practice/module_4/init_mysql.sql
 --
 --   Windows PowerShell:
---     Get-Content practice/module_4/init_mysql.sql -Raw | docker exec -i course_mysql_innodb mysql -u student -pstudent_pass learning_db
+--     Get-Content practice/module_4/init_mysql.sql -Raw | docker exec -i course_mysql_innodb mysql --default-character-set=utf8mb4 -u student -pstudent_pass learning_db
 -- ============================================================================
 
 SET NAMES utf8mb4;
