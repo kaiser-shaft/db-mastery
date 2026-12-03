@@ -534,7 +534,7 @@ docker exec -e PGPASSWORD=student_pass course_pg_primary \
 for i in $(seq 1 25); do
   docker exec -e PGPASSWORD=student_pass course_pg_primary \
     psql -h pgbouncer -p 5432 -U student -d learning_db \
-    -q -c "SELECT pg_sleep(2);" &amp;
+    -q -c "SELECT pg_sleep(2);" &gt;/dev/null &amp;
 done
 
 # Через 0.5 секунды снимаем срез со стороны PgBouncer и со стороны PostgreSQL Primary
@@ -705,7 +705,7 @@ COMMIT; -- сам сбросится!</code></pre>
 
       <h3>Мини-практикум для закрепления</h3>
       <p>
-        Все 4 задания полностью автономны и выполняются в нашем кластере (<code>docker compose --profile mod5 up -d</code>). Реши каждую задачу сам, прежде чем открывать эталонное решение.
+        Все 4 задания полностью автономны и выполняются в нашем кластере (<code>docker compose --profile mod5 up -d</code>). Реши каждую задачу сам, прежде чем открывать эталонное решение. Для чистого SQL на <strong>Primary (5432)</strong> открой консоль: <code>docker exec -it course_pg_primary psql -U student -d learning_db</code>.
       </p>
 
       <!-- Задание 1 -->
@@ -844,7 +844,7 @@ ORDER BY connections_cnt DESC;</code></pre>
           <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
         <div class="callout-body">
-          <strong>Хочешь больше практики?</strong> Открой <a href="../practice/module_5/practice.html#sec-5-4"><strong>Практикум по Уроку 5.4 →</strong></a> — там 11 пошаговых заданий с ответами на <code>pg_dump / pg_restore</code>, архивирование WAL и <strong>PITR</strong>, стресс-тест <strong>PgBouncer</strong> под 25 клиентами и финальный дашборд дежурного DBA.
+          <strong>Хочешь больше практики?</strong> Открой <a href="../practice/module_5/practice.html#sec-5-4"><strong>Практикум по Уроку 5.4 →</strong></a> — там 5 пошаговых сценариев с ответами на <code>pg_dump / pg_restore</code>, архивирование WAL и <strong>PITR</strong>, стресс-тест <strong>PgBouncer</strong> под 25 клиентами и финальный дашборд дежурного DBA.
         </div>
       </aside>
 

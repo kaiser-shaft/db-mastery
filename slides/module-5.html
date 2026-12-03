@@ -5973,7 +5973,7 @@ docker exec -e PGPASSWORD=student_pass course_pg_primary \
 <pre class="code-pre compact" data-lang="bash"># Запускаем 25 параллельных клиентов через PgBouncer (пул всего из 10!)
 for i in $(seq 1 25); do
   docker exec -e PGPASSWORD=student_pass course_pg_primary \
-    psql -h pgbouncer -p 5432 -U student -d learning_db -q -c "SELECT pg_sleep(2);" &amp;
+    psql -h pgbouncer -p 5432 -U student -d learning_db -q -c "SELECT pg_sleep(2);" &gt;/dev/null &amp;
 done
 sleep 0.5
 docker exec -e PGPASSWORD=student_pass course_pg_primary \

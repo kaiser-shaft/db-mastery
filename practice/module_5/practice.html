@@ -1488,7 +1488,7 @@ ORDER BY connections_cnt DESC;</code></pre>
                 <pre><code class="language-bash">for i in $(seq 1 25); do
   docker exec -e PGPASSWORD=student_pass course_pg_primary \
     psql -h pgbouncer -p 5432 -U student -d learning_db \
-    -q -c "SELECT pg_sleep(2);" &amp;
+    -q -c "SELECT pg_sleep(2);" &gt;/dev/null &amp;
 done
 sleep 0.6
 
